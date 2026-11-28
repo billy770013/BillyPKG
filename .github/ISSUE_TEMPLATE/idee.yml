@@ -1,0 +1,11 @@
+name: 💡 Idée
+description: Proposer une fonctionnalité ou une amélioration
+labels: [idée]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Qu'est-ce qui te manque, et comment tu l'imagines ?
+    validations:
+      required: true

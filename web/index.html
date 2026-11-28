@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillyPKG</title>
+<link rel="icon" href="icone.png">
+<style>
+:root{
+  --fond:#060a17;
+  --verre:rgba(255,255,255,.045); --bord:rgba(255,255,255,.085); --bord2:rgba(255,255,255,.14);
+  --texte:#eef3ff; --doux:#a9b5d6; --pale:#7f8bb0;
+  --grad:linear-gradient(135deg,#2f6bff 0%,#00c2ff 100%);
+  --ok:#3ddc97; --warn:#ffb547; --ko:#ff5d7a;
+  --r:18px; --ease:cubic-bezier(.2,.8,.2,1);
+  --titre:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--fond);color:var(--texte);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit}
+.mono{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-size:12.5px}
+::selection{background:rgba(0,212,255,.35)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+.aurore{position:fixed;inset:-20%;pointer-events:none;z-index:0;filter:blur(70px);opacity:.55}
+.aurore i{position:absolute;border-radius:50%;animation:flotte 26s ease-in-out infinite alternate}
+.aurore i:nth-child(1){width:46vw;height:46vw;left:8%;top:4%;background:radial-gradient(circle,#1b3fd6 0%,transparent 65%)}
+.aurore i:nth-child(2){width:38vw;height:38vw;right:4%;top:30%;background:radial-gradient(circle,#007fb8 0%,transparent 65%);animation-duration:32s;animation-delay:-9s}
+.aurore i:nth-child(3){width:34vw;height:34vw;left:34%;bottom:-6%;background:radial-gradient(circle,#2a1d8a 0%,transparent 65%);animation-duration:38s;animation-delay:-17s}
+@keyframes flotte{0%{transform:translate(0,0) scale(1)}50%{transform:translate(4vw,-3vh) scale(1.08)}100%{transform:translate(-3vw,4vh) scale(.95)}}
+.appli{position:relative;z-index:1;display:grid;grid-template-columns:236px 1fr;height:100vh}
+.cote{display:flex;flex-direction:column;padding:22px 16px 18px;border-right:1px solid var(--bord);background:linear-gradient(180deg,rgba(10,17,36,.75),rgba(6,10,23,.55));backdrop-filter:blur(18px)}
+.marque{display:flex;align-items:center;gap:12px;padding:2px 8px 22px}
+.marque img{width:38px;height:38px;filter:drop-shadow(0 6px 18px rgba(0,150,255,.35))}
+.marque b{display:block;font:650 17px/1.15 var(--titre)}
+.marque span{font-size:12px;color:var(--pale)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--doux);font-weight:550;transition:background .2s var(--ease),color .2s}
+.nav button svg{width:19px;height:19px;flex:none;opacity:.85}
+.nav button:hover{background:var(--verre);color:var(--texte)}
+.nav button[aria-current="true"]{background:linear-gradient(135deg,rgba(47,107,255,.22),rgba(0,212,255,.12));color:#fff;box-shadow:inset 0 0 0 1px rgba(80,160,255,.28)}
+.nav button[aria-current="true"] svg{opacity:1;color:#7fe3ff}
+.nav .compte{margin-left:auto;font-size:11.5px;background:rgba(255,255,255,.08);padding:1px 8px;border-radius:20px;color:var(--doux)}
+.cote .bas{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 6px}
+.cote .bas h4{margin:0 0 2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pale);font-weight:650}
+.emu{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--doux)}
+.point{width:8px;height:8px;border-radius:50%;background:#46506e;flex:none}
+.point.oui{background:var(--ok);box-shadow:0 0 10px rgba(61,220,151,.55)}
+.raccourci{font-size:11.5px;color:var(--pale);margin-top:8px}
+kbd{font:600 11px "Segoe UI",sans-serif;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid var(--bord2);color:var(--doux)}
+.contenu{overflow:auto;padding:30px 38px 40px}
+.page{max-width:980px;margin:0 auto;display:none;animation:entree .45s var(--ease)}
+.page.active{display:block}
+@keyframes entree{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.titre-page{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.titre-page h1{margin:0;font:650 27px/1.15 var(--titre);letter-spacing:-.2px}
+.titre-page p{margin:6px 0 0;color:var(--doux)}
+.carte{background:var(--verre);border:1px solid var(--bord);border-radius:var(--r);backdrop-filter:blur(16px);box-shadow:0 20px 50px -30px rgba(0,0,0,.8)}
+.carte+.carte{margin-top:16px}
+.pad{padding:22px 24px}
+.etiquette{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pale);font-weight:650}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:40px;padding:0 18px;border-radius:12px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid var(--bord2);color:var(--texte);transition:transform .15s var(--ease),background .2s,box-shadow .2s,opacity .2s;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.11)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.nav button:focus-visible{outline:2px solid #6fdcff;outline-offset:2px}
+.btn svg{width:17px;height:17px;flex:none}
+.btn.prim{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 26px -10px rgba(0,160,255,.75),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.prim:hover{filter:brightness(1.08)}
+.btn.grand{height:48px;padding:0 26px;font-size:15px;border-radius:14px}
+.btn.danger{color:#ffb3c1;border-color:rgba(255,93,122,.35);background:rgba(255,93,122,.08)}
+.btn.danger:hover{background:rgba(255,93,122,.15)}
+.btn[disabled]{opacity:.42;cursor:not-allowed;filter:grayscale(.3)}
+.btn.petit{height:32px;padding:0 12px;font-size:13px;border-radius:10px}
+.rangee{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.depot{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 30px 56px;border-radius:24px;border:1.5px dashed rgba(127,200,255,.28);background:radial-gradient(120% 90% at 50% 0%,rgba(47,107,255,.12),rgba(255,255,255,.02) 60%)}
+.depot .halo{width:92px;height:92px;border-radius:26px;display:grid;place-items:center;background:var(--grad);box-shadow:0 18px 50px -12px rgba(0,170,255,.65);margin-bottom:22px;animation:respire 4.5s ease-in-out infinite}
+.depot .halo svg{width:44px;height:44px;color:#fff}
+@keyframes respire{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.depot h2{margin:0;font:650 23px/1.2 var(--titre)}
+.depot p{margin:10px 0 24px;color:var(--doux);max-width:470px}
+.depot .types{display:flex;gap:8px;margin-top:22px;color:var(--pale);font-size:12.5px;align-items:center}
+.voile{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(4,8,20,.72);backdrop-filter:blur(6px)}
+.survol .voile{display:grid}
+.voile div{padding:40px 60px;border-radius:26px;border:2px dashed #6fdcff;text-align:center;font:650 22px var(--titre);background:rgba(0,212,255,.07)}
+.voile small{display:block;font:400 13.5px "Segoe UI",sans-serif;color:var(--doux);margin-top:8px}
+.fiche{display:grid;grid-template-columns:132px 1fr;gap:24px;align-items:start}
+.jaquette{width:132px;height:132px;border-radius:20px;overflow:hidden;background:linear-gradient(145deg,#16245a,#0b1538);border:1px solid var(--bord2);display:grid;place-items:center;box-shadow:0 18px 40px -18px rgba(0,0,0,.9)}
+.jaquette img{width:100%;height:100%;object-fit:cover;animation:apparait .5s var(--ease)}
+.jaquette .vide{font:800 30px var(--titre);letter-spacing:1px;background:var(--grad);-webkit-background-clip:text;color:transparent}
+@keyframes apparait{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.fiche h2{margin:2px 0 8px;font:650 24px/1.2 var(--titre);word-break:break-word}
+.fiche .sous{color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0}
+.badge{display:inline-flex;align-items:center;height:25px;padding:0 10px;border-radius:20px;font-size:12px;font-weight:650;background:rgba(255,255,255,.07);border:1px solid var(--bord2);color:var(--doux)}
+.badge.ps5{background:#f3f6ff;color:#0b1430;border-color:transparent}
+.badge.ps4{background:#2f6bff;color:#fff;border-color:transparent}
+.badge.ps3{background:#14161c;color:#fff;border-color:#8c95ab}
+.badge.switch{background:#e60012;color:#fff;border-color:transparent}
+.badge.vert{color:#9ff0cc;border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.1)}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:22px;border-radius:14px;overflow:hidden;border:1px solid var(--bord);background:var(--bord)}
+.grille>div{background:rgba(9,15,33,.82);padding:13px 15px;min-width:0}
+.grille b{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px;margin-top:3px;min-width:0}
+.grille b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grille b.mono{font-size:13px}
+.copier{all:unset;cursor:pointer;opacity:.5;flex:none;display:grid}.copier:hover{opacity:1}
+.copier svg{width:14px;height:14px}
+.bandeau{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;margin-top:18px;border:1px solid}
+.bandeau>svg{width:20px;height:20px;flex:none;margin-top:1px}
+.bandeau.ok{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.28);color:#c9f7e3}
+.bandeau.warn{background:rgba(255,181,71,.08);border-color:rgba(255,181,71,.3);color:#ffe3b8}
+.bandeau.ko{background:rgba(255,93,122,.08);border-color:rgba(255,93,122,.3);color:#ffd0d9}
+.bandeau b{display:block;color:#fff;font-weight:620}
+details.tech{margin-top:10px}
+details.tech summary{cursor:pointer;color:var(--pale);font-size:12.5px;list-style:none;display:inline-flex;gap:6px;align-items:center}
+details.tech summary::-webkit-details-marker{display:none}
+details.tech summary:before{content:"›";display:inline-block;transition:transform .2s;font-size:15px}
+details.tech[open] summary:before{transform:rotate(90deg)}
+details.tech pre{margin:10px 0 0;padding:12px 14px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--bord);white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;color:#c5cde6;user-select:text}
+.champ{display:flex;align-items:center;gap:10px;margin-top:10px}
+.chemin{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--bord);overflow:hidden}
+.chemin svg{width:18px;height:18px;flex:none;color:#7fd8ff}
+.chemin span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text;text-align:left}
+.chemin .copier{opacity:.6;padding:6px;border-radius:8px}.chemin .copier:hover{opacity:1;background:rgba(255,255,255,.08)}
+.chemin .copier svg{width:16px;height:16px}
+.place{margin-top:16px}
+.place .barre{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden;margin:8px 0 6px;position:relative}
+.place .barre i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--grad);transition:width .6s var(--ease)}
+.place .barre i.trop{background:linear-gradient(90deg,#ff7a59,#ff5d7a)}
+.place .legende{display:flex;justify-content:space-between;font-size:12.5px;color:var(--doux)}
+.interrupteur{display:flex;gap:14px;align-items:flex-start;margin-top:18px;cursor:pointer}
+.interrupteur input{display:none}
+.interrupteur .rail{width:42px;height:24px;border-radius:24px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .2s;margin-top:1px}
+.interrupteur .rail:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s var(--ease)}
+.interrupteur input:checked+.rail{background:var(--grad)}
+.interrupteur input:checked+.rail:after{transform:translateX(18px)}
+.interrupteur b{display:block;font-weight:600}
+.interrupteur small{color:var(--doux);font-size:12.5px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.raison{color:var(--warn);font-size:13px}
+.liste-tete{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.liste-tete h3{margin:0;font-size:15px;font-weight:620}
+.fleche{transition:transform .25s var(--ease);color:var(--pale)}
+.ouvert .fleche{transform:rotate(180deg)}
+.liste-corps{display:none;margin-top:16px}
+.ouvert .liste-corps{display:block;animation:entree .3s var(--ease)}
+.recherche{width:100%;height:40px;border-radius:11px;border:1px solid var(--bord2);background:rgba(0,0,0,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237f8bb0' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center;padding:0 14px 0 38px;outline:none;user-select:text}
+.recherche:focus{border-color:#4fb8ff}
+.fichiers{margin-top:10px;max-height:340px;overflow:auto;border-radius:12px;border:1px solid var(--bord)}
+.fichiers div{display:flex;justify-content:space-between;gap:16px;padding:7px 14px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.04)}
+.fichiers div:nth-child(odd){background:rgba(255,255,255,.018)}
+.fichiers div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text}
+.fichiers div span:last-child{color:var(--doux);flex:none;font-variant-numeric:tabular-nums}
+.fichiers .chiffre span:first-child{color:var(--pale)}
+.fichiers .plus{justify-content:center;color:var(--pale);font-family:"Segoe UI",sans-serif}
+.progres .haut{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.progres .pct{font:700 56px/1 var(--titre);letter-spacing:-1.5px;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#a9e6ff);-webkit-background-clip:text;color:transparent}
+.progres .pct small{font-size:24px;letter-spacing:0}
+.progres .phase{font-weight:600;font-size:16px;display:flex;align-items:center;gap:10px}
+.rond{width:10px;height:10px;border-radius:50%;background:#00d4ff;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,212,255,.55)}70%{box-shadow:0 0 0 12px rgba(0,212,255,0)}100%{box-shadow:0 0 0 0 rgba(0,212,255,0)}}
+.quoi{color:var(--doux);margin-top:6px;font-size:13px;word-break:break-all}
+.grosse-barre{height:14px;border-radius:14px;background:rgba(255,255,255,.07);overflow:hidden;margin:22px 0 18px;position:relative}
+.grosse-barre i{position:absolute;inset:0 auto 0 0;border-radius:14px;background:var(--grad);transition:width .8s linear;overflow:hidden}
+.grosse-barre i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:brille 1.8s infinite}
+@keyframes brille{to{transform:translateX(100%)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats div{padding:13px 15px;border-radius:13px;background:rgba(0,0,0,.22);border:1px solid var(--bord);min-width:0}
+.stats b{display:block;font-size:17px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats em{display:block;font-style:normal;font-size:12px;color:var(--pale);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.fin{text-align:center;padding:38px 30px 30px}
+.sceau{width:84px;height:84px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:radial-gradient(circle,rgba(61,220,151,.25),rgba(61,220,151,.05));border:1px solid rgba(61,220,151,.4)}
+.sceau svg{width:42px;height:42px;color:var(--ok);stroke-dasharray:40;stroke-dashoffset:40;animation:trace .7s .15s var(--ease) forwards}
+.sceau.ko{background:radial-gradient(circle,rgba(255,93,122,.22),rgba(255,93,122,.04));border-color:rgba(255,93,122,.4)}
+.sceau.ko svg{color:var(--ko)}
+.sceau.neutre{background:radial-gradient(circle,rgba(255,181,71,.2),rgba(255,181,71,.04));border-color:rgba(255,181,71,.4)}
+.sceau.neutre svg{color:var(--warn)}
+@keyframes trace{to{stroke-dashoffset:0}}
+.fin h2{margin:0;font:650 25px var(--titre)}
+.fin p{color:var(--doux);margin:8px auto 0;max-width:560px}
+.fin .rangee{justify-content:center;margin-top:24px}
+.note{margin-top:20px;font-size:12.5px;color:var(--pale)}
+.ligne-h{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--bord);transition:background .2s}
+.ligne-h:last-child{border-bottom:0}
+.ligne-h:hover{background:rgba(255,255,255,.025)}
+.ligne-h .ico{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:800 13px "Segoe UI",sans-serif;background:linear-gradient(145deg,#16245a,#0b1538);border:1px solid var(--bord2)}
+.ligne-h .ico.ps5{color:#e9eeff}.ligne-h .ico.ps4{color:#7fb0ff}.ligne-h .ico.ps3{color:#c9d0de}.ligne-h .ico.switch{color:#ff6b74}
+.ligne-h b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ligne-h small{color:var(--doux);font-size:12.5px}
+.etat{font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:20px;margin-left:8px;vertical-align:1px}
+.etat.fini,.etat.ajoute{color:#9ff0cc;background:rgba(61,220,151,.12)}.etat.erreur{color:#ffb3c1;background:rgba(255,93,122,.12)}.etat.annule{color:#ffd9a1;background:rgba(255,181,71,.12)}
+.outils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.outils .carte+.carte{margin-top:0}
+.outil{padding:20px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.outil .tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.outil h3{margin:0;font-size:16px;font-weight:620}
+.outil p{margin:2px 0 0;color:var(--doux);font-size:13px}
+.outil .chem{font-size:12px;color:var(--pale);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text}
+.outil .lienweb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#7fd8ff;margin-left:auto}
+.outil .lienweb:hover{text-decoration:underline}.outil .lienweb svg{width:14px;height:14px}
+.outil .tete>div{min-width:0}
+.puce{font-size:12px;font-weight:650;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.puce.oui{color:#9ff0cc;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.3)}
+.puce.non{color:var(--doux);background:rgba(255,255,255,.06);border:1px solid var(--bord2)}
+.puce.encours{color:#a8e8ff;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3)}
+.puce.ko{color:#ffb3c1;background:rgba(255,93,122,.1);border:1px solid rgba(255,93,122,.3)}
+.section{margin:30px 0 12px}
+.squelette{position:relative;overflow:hidden;background:rgba(255,255,255,.06);border-radius:10px}
+.squelette:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);animation:brille 1.3s infinite}
+.vide-etat{text-align:center;padding:60px 20px;color:var(--doux)}
+.vide-etat svg{width:46px;height:46px;color:var(--pale);margin-bottom:12px}
+.vide-etat b{display:block;color:var(--texte);font-size:16px;margin-bottom:4px}
+.modale{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,6,15,.6);backdrop-filter:blur(5px)}
+.modale.ouverte{display:grid;animation:entree .2s}
+.modale .boite{width:min(440px,90vw);padding:26px;border-radius:20px;background:#0e1631;border:1px solid var(--bord2);box-shadow:0 30px 80px -20px #000}
+.modale h3{margin:0 0 8px;font-size:18px}
+.modale p{margin:0 0 22px;color:var(--doux);word-break:break-word}
+.modale .rangee{justify-content:flex-end}
+.toasts{position:fixed;right:24px;bottom:24px;z-index:70;display:flex;flex-direction:column;gap:10px}
+.toast{padding:12px 16px;border-radius:13px;background:#12204a;border:1px solid var(--bord2);box-shadow:0 18px 40px -16px #000;animation:toast .35s var(--ease);display:flex;gap:10px;align-items:center;max-width:400px}
+.toast svg{width:18px;height:18px;flex:none;color:#7fe3ff}
+.toast.ko svg{color:var(--ko)}
+@keyframes toast{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cache{display:none!important}
+.biblio{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:16px}
+.jeu{position:relative;border-radius:18px;overflow:hidden;background:var(--verre);border:1px solid var(--bord);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s;display:flex;flex-direction:column}
+.jeu:hover{transform:translateY(-3px);border-color:rgba(80,160,255,.35);box-shadow:0 22px 50px -24px rgba(0,120,255,.55)}
+.jeu .couv{aspect-ratio:1;background:linear-gradient(145deg,#16245a,#0b1538);display:grid;place-items:center;position:relative;overflow:hidden}
+.jeu .couv img{width:100%;height:100%;object-fit:cover;animation:apparait .5s var(--ease)}
+.jeu .couv .vide{font:800 30px var(--titre);background:var(--grad);-webkit-background-clip:text;color:transparent}
+.jeu .couv .badge{position:absolute;left:10px;top:10px;height:22px;font-size:11px}
+.jeu .couv .jouer{all:unset;cursor:pointer;position:absolute;right:12px;bottom:12px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;box-shadow:0 12px 30px -8px rgba(0,170,255,.8);opacity:0;transform:translateY(8px) scale(.9);transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.jeu:hover .couv .jouer,.jeu .couv .jouer:focus-visible{opacity:1;transform:none}
+.jeu .couv .jouer svg{width:22px;height:22px;margin-left:3px}
+.jeu .couv .jouer[disabled]{background:#3a4462;box-shadow:none;cursor:not-allowed}
+.jeu .infos{padding:12px 14px 14px;min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
+.jeu .infos b{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jeu .infos small{color:var(--doux);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jeu .infos .pied{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.jeu .infos .pied .btn{padding:0 8px}
+.jeu .infos .pied .btn.prim{grid-column:1/-1}
+.jeu .infos .pied .btn.carre{padding:0}
+.puce.mini{font-size:11px;padding:1px 8px}
+.enjeu{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:18px;border-radius:16px;background:linear-gradient(135deg,rgba(47,107,255,.18),rgba(0,212,255,.08));border:1px solid rgba(80,160,255,.3)}
+.enjeu b{display:block}.enjeu small{color:var(--doux)}
+.enjeu .btn{margin-left:auto}
+.dossiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dossiers span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 12px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--bord);font-size:12px;color:var(--doux);max-width:100%}
+.dossiers span em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dossiers button{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;opacity:.6}.dossiers button:hover{opacity:1;background:rgba(255,255,255,.1)}
+.dossiers button svg{width:12px;height:12px}
+.compo{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:16px 0;border-top:1px solid var(--bord)}
+.compo:first-of-type{border-top:0;padding-top:4px}
+.compo b{font-weight:620}.compo small{color:var(--doux);font-size:12.5px}
+.compo .vers{font-size:12.5px;color:var(--doux);grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap}
+.compo .vers strong{color:var(--texte);font-weight:600}
+.barre-fine{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.barre-fine i{position:absolute;inset:0 auto 0 0;background:var(--grad);border-radius:6px;transition:width .5s var(--ease)}
+.formulaire{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px}
+.formulaire .interrupteur{margin-top:14px}
+.reglage{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.reglage label{font-weight:600}
+.reglage small{color:var(--doux);font-size:12.5px}
+select.choix{height:40px;border-radius:11px;border:1px solid var(--bord2);background:#0d1530;color:var(--texte);padding:0 12px;font:inherit;outline:none;max-width:100%}
+select.choix:focus{border-color:#4fb8ff}
+.diag{padding:18px 22px;border-bottom:1px solid var(--bord)}
+.diag:last-child{border-bottom:0}
+.diag .tete{display:flex;gap:14px;align-items:flex-start}
+.diag .tete .sceau{width:44px;height:44px;margin:0;flex:none}
+.diag .tete .sceau svg{width:22px;height:22px}
+.diag h3{margin:0;font-size:15.5px;font-weight:620}
+.diag .exp{color:var(--doux);margin:6px 0 0}
+.diag ul{margin:10px 0 0;padding-left:20px;color:#d6def5}
+.diag ul li{margin:3px 0}
+.diag .rangee{margin-top:12px}
+.majbande{display:none;align-items:center;gap:12px;padding:12px 16px;margin:0 0 18px;border-radius:14px;background:linear-gradient(135deg,rgba(61,220,151,.14),rgba(0,212,255,.08));border:1px solid rgba(61,220,151,.32);max-width:980px;margin-left:auto;margin-right:auto}
+.majbande.visible{display:flex;animation:entree .4s var(--ease)}
+.majbande svg{width:20px;height:20px;color:var(--ok);flex:none}
+.majbande b{display:block}.majbande small{color:var(--doux)}
+.majbande .btn{margin-left:auto}
+.tiroir{position:fixed;inset:0;z-index:55;display:none;background:rgba(3,6,15,.55);backdrop-filter:blur(4px)}
+.tiroir.ouvert{display:block;animation:entree .2s}
+.tiroir .panneau{position:absolute;top:18px;right:18px;bottom:18px;width:min(1040px,calc(100vw - 36px));display:flex;flex-direction:column;border-radius:20px;background:#0a1128;border:1px solid var(--bord2);box-shadow:0 30px 90px -20px #000;overflow:hidden}
+.tiroir .haut{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--bord)}
+.tiroir .haut h3{margin:0;font:650 18px var(--titre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiroir .haut small{color:var(--doux)}
+.tiroir .haut .fermer{all:unset;cursor:pointer;margin-left:auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.tiroir .haut .fermer:hover{background:rgba(255,255,255,.08)}.tiroir .haut .fermer svg{width:18px;height:18px}
+.tiroir .outilsj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--bord);background:rgba(255,255,255,.02)}
+.tiroir .outilsj .interrupteur{margin:0 8px 0 0;align-items:center;gap:8px;font-size:13px}
+.tiroir .outilsj .interrupteur .rail{width:34px;height:20px}.tiroir .outilsj .interrupteur .rail:after{width:14px;height:14px}
+.tiroir .outilsj .interrupteur input:checked+.rail:after{transform:translateX(14px)}
+.tiroir .compteurs{font-size:12px;color:var(--pale);margin-left:auto}
+.tiroir .compteurs b{font-weight:650}.tiroir .compteurs .k{color:var(--ko)}.tiroir .compteurs .w{color:var(--warn)}
+.tiroir .diagj{padding:14px 20px;border-bottom:1px solid var(--bord)}
+.tiroir .diagj .bandeau{margin:0}
+.tiroir .diagj ul{margin:8px 0 0;padding-left:20px}
+.lignes{flex:1;overflow:auto;padding:10px 0;background:#060b1c;font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-size:12.3px;line-height:1.55;user-select:text}
+.lignes div{display:grid;grid-template-columns:58px 1fr;padding:0 16px 0 0;white-space:pre-wrap;word-break:break-all;color:#c5cde6}
+.lignes div:hover{background:rgba(255,255,255,.03)}
+.lignes div i{font-style:normal;color:#45507a;text-align:right;padding-right:14px;user-select:none}
+.lignes div.ko{color:#ff9cb0;background:rgba(255,93,122,.07)}
+.lignes div.warn{color:#ffd28a}
+.lignes div.bp{color:#7fd8ff}
+.lignes .vide{display:block;text-align:center;color:var(--pale);padding:40px;font-family:"Segoe UI",sans-serif}
+.etatj{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.etatj.encours{color:#a8e8ff;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3)}
+.etatj.encours:before{content:"";width:7px;height:7px;border-radius:50%;background:#00d4ff;animation:pulse 1.6s infinite}
+.etatj.ko{color:#ffb3c1;background:rgba(255,93,122,.1);border:1px solid rgba(255,93,122,.3)}
+.etatj.ok{color:#9ff0cc;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.3)}
+.etatj.neutre{color:#ffd9a1;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.3)}
+.grosse-barre.indet i{width:30%!important;animation:navette 1.6s ease-in-out infinite;transition:none}
+@keyframes navette{0%{left:-30%}100%{left:100%}}
+@media (max-width:1050px){.grille{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.formulaire{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurore"><i></i><i></i><i></i></div>
+<div class="voile"><div>Lâche-le ici<small>Un fichier .pkg PS3, PS4 ou PS5, une image .iso PS3, un jeu Switch (.nsp, .xci), ou le dossier d'un jeu</small></div></div>
+
+<div class="appli">
+  <aside class="cote">
+    <div class="marque"><img src="icone.png" alt=""><div><b>BillyPKG</b><span id="version">PS3 · PS4 · PS5 · Switch</span></div></div>
+    <nav class="nav" aria-label="Navigation">
+      <button data-page="extraire" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Extraire</button>
+      <button data-page="biblio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Bibliothèque<span class="compte cache" id="nbJeux"></span></button>
+      <button data-page="parties"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.1 2.3L9 15h6l1.9 2.3A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg>Parties<span class="compte cache" id="nbPlantes"></span></button>
+      <button data-page="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Réglages par jeu</button>
+      <button data-page="emus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Émulateurs<span class="compte cache" id="nbMajEmu"></span></button>
+      <button data-page="historique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Historique<span class="compte cache" id="nbHisto"></span></button>
+      <button data-page="outils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Outils</button>
+    </nav>
+    <div class="bas">
+      <h4>Émulateurs</h4>
+      <div class="emu"><i class="point" id="pKyty"></i>KytyPS5<span style="margin-left:auto;color:var(--pale)">PS5</span></div>
+      <div class="emu"><i class="point" id="pShad"></i>shadPS4<span style="margin-left:auto;color:var(--pale)">PS4</span></div>
+      <div class="emu"><i class="point" id="pRpcs3"></i>RPCS3<span style="margin-left:auto;color:var(--pale)">PS3</span></div>
+      <div class="emu"><i class="point" id="pEden"></i>Eden<span style="margin-left:auto;color:var(--pale)">Switch</span></div>
+      <div class="emu cache" id="coteMaj" style="color:#9ff0cc"><i class="point oui"></i><span id="coteMajTxt"></span></div>
+      <div class="raccourci"><kbd>Ctrl</kbd> + <kbd>O</kbd>&nbsp; ouvrir un paquet</div>
+    </div>
+  </aside>
+
+  <main class="contenu" id="contenu">
+    <div class="majbande" id="majBande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><div><b id="majTitre"></b><small id="majTexte"></small></div><button class="btn petit prim" id="btnMaj">Installer maintenant</button></div>
+    <section class="page active" id="page-extraire">
+      <div class="titre-page"><div><h1 id="titreExtraire">Extraire un paquet</h1><p id="sousExtraire">Ouvre un pkg PS3, PS4 ou PS5, ou un jeu Switch : BillyPKG reconnaît la console tout seul.</p></div>
+        <button class="btn petit cache" id="btnAutre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Autre paquet</button></div>
+
+      <div id="vueVide">
+        <div class="depot">
+          <div class="halo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+          <h2>Glisse ton paquet ici</h2>
+          <p>Ou choisis-le sur ton PC. L'analyse est instantanée : nom du jeu, console, version, et si le paquet peut être extrait.</p>
+          <div class="rangee" style="justify-content:center">
+            <button class="btn prim grand" id="btnChoisir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M12 4v12M7 11l5 5 5-5"/></svg>Choisir un paquet</button>
+            <button class="btn grand" id="btnDossier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dossier déjà extrait</button>
+          </div>
+          <div class="types"><span class="badge ps3">PS3</span><span class="badge ps4">PS4</span><span class="badge ps5">PS5</span><span class="badge switch">Switch</span><span>· PS3 : pkg installé dans RPCS3, .iso lancé tel quel · PS4/PS5 : fpkg et paquets de développement · Switch : .nsp/.xci lancés tels quels dans Eden</span></div>
+        </div>
+      </div>
+
+      <div id="vueCharge" class="cache">
+        <div class="carte pad"><div class="fiche"><div class="jaquette squelette"></div><div>
+          <div class="squelette" style="height:26px;width:60%;margin-top:6px"></div>
+          <div class="squelette" style="height:14px;width:85%;margin-top:14px"></div>
+          <div class="rangee" style="margin-top:16px"><div class="squelette" style="height:25px;width:56px;border-radius:20px"></div><div class="squelette" style="height:25px;width:80px;border-radius:20px"></div></div>
+        </div></div>
+        <div class="squelette" style="height:66px;margin-top:22px;border-radius:14px"></div>
+        <p style="color:var(--doux);margin:16px 0 0;font-size:13px" id="chargeTexte">Lecture de l'en-tête…</p></div>
+      </div>
+
+      <div id="vueFiche" class="cache">
+        <div class="carte pad">
+          <div class="fiche">
+            <div class="jaquette" id="jaquette"></div>
+            <div style="min-width:0"><h2 id="fTitre"></h2><div class="sous mono" id="fChemin"></div><div class="badges" id="fBadges"></div></div>
+          </div>
+          <div class="grille" id="fGrille"></div>
+          <div id="fBandeau"></div>
+        </div>
+        <div class="carte pad" id="carteSortie">
+          <div class="etiquette">Dossier de sortie</div>
+          <div class="champ">
+            <div class="chemin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span id="sChemin" class="mono"></span></div>
+            <button class="btn" id="btnChangerSortie">Changer</button>
+          </div>
+          <div class="place"><div class="legende"><span id="pBesoin"></span><span id="pLibre"></span></div><div class="barre"><i id="pBarre"></i></div></div>
+          <label class="interrupteur cache" id="optRapide"><input type="checkbox" id="chkRapide"><span class="rail"></span><span><b>Seulement les programmes</b><small>Extrait juste eboot.bin et les modules, en quelques secondes, pour AnyPS5. Pas de quoi jouer dans un émulateur.</small></span></label>
+          <div class="actions"><span class="raison" id="sRaison"></span>
+            <button class="btn prim grand" id="btnExtraire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M12 8v8m-3-3 3 3 3-3"/></svg>Extraire</button></div>
+        </div>
+        <div class="carte pad cache" id="carteInstall">
+          <div class="etiquette">Installer dans RPCS3</div>
+          <p style="color:var(--doux);margin:8px 0 0" id="iTexte"></p>
+          <div class="actions"><span class="raison" id="iRaison"></span>
+            <button class="btn prim grand" id="btnInstaller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M12 4v12M7 11l5 5 5-5"/></svg>Installer dans RPCS3</button></div>
+        </div>
+        <div class="carte pad cache" id="carteJeuPret">
+          <div class="etiquette">Prêt à jouer</div>
+          <p style="color:var(--doux);margin:8px 0 16px" id="jeuPretTexte">Ce dossier contient un jeu extrait : lance-le directement dans l'émulateur.</p>
+          <div class="rangee" id="actionsDossier"></div>
+        </div>
+        <div class="carte pad" id="carteListe">
+          <div class="liste-tete" id="listeTete"><h3 id="listeTitre">Contenu</h3><svg class="fleche" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div class="liste-corps"><input class="recherche" id="recherche" placeholder="Rechercher un fichier…" autocomplete="off"><div class="fichiers mono" id="fichiers"></div></div>
+        </div>
+      </div>
+
+      <div id="vueProgres" class="cache">
+        <div class="carte pad progres">
+          <div class="haut"><div><div class="phase"><span class="rond"></span><span id="gPhase">Préparation</span></div><div class="quoi" id="gQuoi"></div></div>
+            <div class="pct"><span id="gPct">0</span><small>%</small></div></div>
+          <div class="grosse-barre"><i id="gBarre" style="width:0"></i></div>
+          <div class="stats">
+            <div><span class="etiquette">Écrit</span><b id="gFait">—</b><em id="gFaitSur"></em></div>
+            <div><span class="etiquette">Vitesse</span><b id="gVitesse">—</b><em>&nbsp;</em></div>
+            <div><span class="etiquette">Temps restant</span><b id="gReste">—</b><em id="gFinVers"></em></div>
+            <div><span class="etiquette">Fichiers</span><b id="gFichiers">—</b><em id="gFichiersSur"></em></div>
+          </div>
+          <div class="actions" style="justify-content:flex-end"><button class="btn danger" id="btnAnnuler">Annuler</button></div>
+        </div>
+      </div>
+
+      <div id="vueFin" class="cache"><div class="carte fin" id="finCarte"></div></div>
+    </section>
+
+    <section class="page" id="page-biblio">
+      <div class="titre-page"><div><h1>Bibliothèque</h1><p>Tes jeux PS3, PS4, PS5 et Switch. Jouer lance le bon émulateur.</p></div>
+        <div class="rangee"><button class="btn petit" id="btnRechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher dans un dossier</button><button class="btn petit prim" id="btnAjoutJeu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter un jeu déjà extrait</button></div></div>
+      <div id="enJeu"></div>
+      <div id="listeJeux"></div>
+      <div class="carte pad" style="margin-top:22px"><div class="etiquette">Dossiers surveillés</div>
+        <p style="color:var(--doux);margin:8px 0 0;font-size:13px">BillyPKG ajoute tout seul les jeux que tu extrais. Ajoute ici les dossiers où tu ranges d'autres jeux déjà extraits.</p>
+        <div class="dossiers" id="listeDossiers"></div>
+        <div class="rangee" style="margin-top:14px"><button class="btn petit" id="btnAjoutDossier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Surveiller un dossier</button><span style="color:var(--pale);font-size:12.5px">Astuce : glisse un dossier de jeu dans la fenêtre pour l'ajouter.</span></div></div>
+    </section>
+
+    <section class="page" id="page-parties">
+      <div class="titre-page"><div><h1>Parties</h1><p>Chaque lancement est suivi. Si un jeu plante, BillyPKG lit le journal de l'émulateur et t'explique pourquoi.</p></div>
+        <button class="btn petit cache" id="btnEffacerParties">Tout effacer</button></div>
+      <div id="enJeu2"></div>
+      <div class="carte" id="listeParties"></div>
+    </section>
+
+    <section class="page" id="page-reglages">
+      <div class="titre-page"><div><h1>Réglages par jeu</h1><p>Appliqués automatiquement au lancement. Rien n'est changé dans les réglages de l'émulateur lui-même.</p></div></div>
+      <div class="carte pad">
+        <div class="reglage" style="margin-top:0"><label for="selJeu">Jeu</label>
+          <select class="choix" id="selJeu"></select>
+          <small id="profilOrigine"></small></div>
+      </div>
+      <div class="carte pad"><div class="etiquette">Image</div><div class="formulaire" id="formImage"></div></div>
+      <div class="bandeau cache" id="notePS3" style="margin-bottom:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><div><b>Jeu PS3 (RPCS3)</b>BillyPKG applique « Afficher les FPS » (fichier officiel du jeu : config_&lt;ID&gt;.yml) et « Plein écran ». Les autres réglages PS3 se changent dans RPCS3 : clic droit sur le jeu → Créer une configuration personnalisée.</div></div>
+      <div class="bandeau cache" id="noteSwitch" style="margin-bottom:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><div><b>Jeu Switch (Eden)</b>BillyPKG applique « Plein écran » (option <span class="mono">-f</span> d'Eden). Les autres réglages (résolution, FPS affichés, manette) se changent dans Eden : clic droit sur le jeu → Propriétés.</div></div>
+      <div class="carte pad" id="carteKyty"><div class="etiquette">KytyPS5 · compatibilité</div><div class="formulaire" id="formKyty"></div></div>
+      <div class="carte pad" id="carteShad"><div class="etiquette">shadPS4 · compatibilité</div><div class="formulaire" id="formShad"></div></div>
+      <div class="actions"><button class="btn danger cache" id="btnOublierProfil">Revenir aux réglages communs</button>
+        <div class="rangee" style="margin-left:auto"><button class="btn" id="btnDefautProfil">Valeurs conseillées</button><button class="btn prim" id="btnSauverProfil">Enregistrer</button></div></div>
+    </section>
+
+    <section class="page" id="page-emus">
+      <div class="titre-page"><div><h1>Émulateurs</h1><p>Installés et mis à jour depuis leur page officielle GitHub, fichier vérifié. Tes réglages et tes caches ne sont jamais touchés.</p></div>
+        <button class="btn petit" id="btnVerifEmu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Vérifier maintenant</button></div>
+      <div id="listeEmus2"></div>
+      <div class="carte pad">
+        <div class="etiquette">Options</div>
+        <label class="interrupteur"><input type="checkbox" id="chkMajAuto"><span class="rail"></span><span><b>Mises à jour automatiques</b><small>Installe les nouvelles versions tout seul, jamais pendant une partie, une extraction ou quand l'émulateur est ouvert.</small></span></label>
+        <div class="reglage" style="margin-top:14px"><label for="selShadCanal"><b>shadPS4 : quelle version installer</b></label>
+          <select class="choix" id="selShadCanal" style="max-width:420px">
+            <option value="stable">Stable (officielle) — conseillé</option>
+            <option value="nightly">Nightly (version de développement du jour)</option>
+            <option value="perso">Personnalisée (version publiée sur ton serveur)</option>
+          </select>
+          <small id="aideShadCanal"></small></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-historique">
+      <div class="titre-page"><div><h1>Historique</h1><p>Tes dernières extractions. Les dossiers restent là où tu les as mis.</p></div>
+        <button class="btn petit cache" id="btnToutEffacer">Tout effacer</button></div>
+      <div class="carte" id="listeHisto"></div>
+    </section>
+
+    <section class="page" id="page-outils">
+      <div class="titre-page"><div><h1>Outils</h1><p>BillyPKG utilise des outils libres, téléchargés depuis leur page officielle et vérifiés avant usage.</p></div></div>
+      <div class="etiquette section" style="margin-top:0">Extraction</div>
+      <div class="outils" id="listeOutils"></div>
+      <div class="carte pad" style="margin-top:24px">
+        <div class="etiquette">Comment BillyPKG reconnaît un paquet</div>
+        <p style="color:var(--doux);margin:10px 0 0">Il lit les quatre premiers octets du fichier : <span class="mono">7F 46 49 48</span> pour un paquet PS5, <span class="mono">7F 43 4E 54</span> pour un paquet PS4, <span class="mono">7F 50 4B 47</span> pour un paquet PS3 (installé dans RPCS3, qui le décode lui-même). Puis il lit l'en-tête (nom du jeu, identifiant, version, jaquette) sans rien modifier. Les pkg officiels du commerce sont chiffrés par Sony : ils sont reconnus, mais ne peuvent pas être extraits sur PC.</p>
+        <p style="color:var(--doux);margin:10px 0 0">Switch : il lit seulement ce qui est en clair, la liste des fichiers d'un <span class="mono">.nsp</span> (conteneur « PFS0 ») et l'en-tête « HEAD » d'une cartouche <span class="mono">.xci</span>. Le contenu des jeux est chiffré : c'est Eden qui le lit, avec les clés de ta propre Switch. BillyPKG ne déchiffre rien et ne fournit jamais de clés ni de firmware.</p>
+      </div>
+      <div class="carte pad" style="margin-top:24px">
+        <div class="etiquette">Usage légal</div>
+        <p style="color:var(--doux);margin:10px 0 0">Utilise BillyPKG avec <b>tes propres sauvegardes</b> de jeux, et avec les clés, firmwares et licences de <b>tes propres consoles</b>. BillyPKG ne fournit, ne télécharge et ne déchiffre aucun jeu, aucune clé ni aucune licence. Seul le firmware PS3 peut être récupéré, à ta demande, directement sur le serveur officiel de Sony (comme le conseille RPCS3).</p>
+        <p style="color:var(--doux);margin:10px 0 0">PlayStation, PS3, PS4 et PS5 sont des marques de Sony Interactive Entertainment ; Nintendo Switch est une marque de Nintendo. BillyPKG est un projet indépendant, non affilié à ces sociétés ni aux émulateurs qu'il pilote.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tiroir" id="tiroir" role="dialog" aria-label="Journal en direct"><div class="panneau">
+  <div class="haut"><div style="min-width:0"><h3 id="jTitre">Journal en direct</h3><small id="jSous"></small></div><span class="etatj" id="jEtat"></span>
+    <button class="fermer" id="jFermer" title="Fermer (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+  <div class="diagj cache" id="jDiag"></div>
+  <div class="outilsj">
+    <label class="interrupteur"><input type="checkbox" id="jAuto" checked><span class="rail"></span><span>Défilement auto</span></label>
+    <label class="interrupteur"><input type="checkbox" id="jFiltre"><span class="rail"></span><span>Erreurs et avertissements seulement</span></label>
+    <select class="choix cache" id="jAnciens" style="height:32px;font-size:12.5px;max-width:240px" aria-label="Journaux précédents"></select>
+    <span class="compteurs" id="jCompte"></span>
+    <span class="rangee" style="gap:8px"><button class="btn petit" id="jCopier">Copier</button>
+    <button class="btn petit" id="jEnreg">Enregistrer</button>
+    <button class="btn petit" id="jDossier" title="Dossier des journaux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button></span>
+  </div>
+  <div class="lignes" id="jLignes"></div>
+</div></div>
+<div class="modale" id="modale"><div class="boite"><h3 id="mTitre"></h3><p id="mTexte"></p><div class="rangee" id="mBoutons"></div></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+"use strict";
+const JETON = new URLSearchParams(location.search).get("t") || "";
+const $ = (id) => document.getElementById(id);
+const S = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ic = {
+  ok: S('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 2.4), ko: S('<path d="M7 7l10 10M17 7 7 17"/>', 2.4),
+  attention: S('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'), pause: S('<path d="M9 7v10M15 7v10"/>', 2.4),
+  copier: S('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),
+  dossier: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  jouer: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  lanceur: S('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/>'),
+  horloge: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 1.8),
+  dl: S('<path d="M4 20h16M12 4v12M7 11l5 5 5-5"/>'), web: S('<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
+};
+
+async function api(chemin, corps) {
+  try {
+    const r = await fetch("/api/" + chemin, {method: corps === undefined ? "GET" : "POST", headers: {"X-Jeton": JETON, "Content-Type": "application/json"},
+      body: corps === undefined ? undefined : JSON.stringify(corps)});
+    let d = {};
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok && d.ok !== false) d = {ok: false, erreur: "Erreur " + r.status};
+    return d;
+  } catch (e) { return {ok: false, erreur: "BillyPKG ne répond plus. Relance l'application."}; }
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+// court : garde le début et la fin d'un chemin (« C:\Users\…\Downloads\Jeu (extrait) »)
+function court(p, max) {
+  p = String(p || ""); max = max || 70;
+  if (p.length <= max) return p;
+  const sep = p.includes("\\") ? "\\" : "/";
+  const parts = p.split(sep);
+  let debut = parts.slice(0, 2).join(sep), fin = parts[parts.length - 1];
+  for (let i = parts.length - 2; i >= 2; i--) {
+    const essai = parts[i] + sep + fin;
+    if (debut.length + essai.length + 3 > max) break;
+    fin = essai;
+  }
+  const r = debut + sep + "…" + sep + fin;
+  return r.length < p.length ? r : p;
+}
+const nomDe = (p) => String(p || "").split(/[\\/]/).filter(Boolean).pop() || p;
+function taille(n) {
+  if (n == null || n < 0) return "—";
+  const u = ["o", "Ko", "Mo", "Go", "To"]; let i = 0, f = n;
+  while (f >= 1024 && i < u.length - 1) { f /= 1024; i++; }
+  if (i === 0) return n + " o";
+  const d = f < 10 ? 2 : 1;
+  return f.toLocaleString("fr-FR", {maximumFractionDigits: d, minimumFractionDigits: d}) + " " + u[i];
+}
+function duree(s) {
+  if (s == null || s < 0) return "—";
+  if (s < 60) return Math.max(1, Math.round(s)) + " s";
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = Math.floor(s % 60);
+  return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min ${String(ss).padStart(2, "0")}`;
+}
+function quand(t) {
+  const d = new Date(t * 1000), now = new Date();
+  const h = d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+  if (d.toDateString() === now.toDateString()) return "Aujourd'hui à " + h;
+  const hier = new Date(now); hier.setDate(now.getDate() - 1);
+  if (d.toDateString() === hier.toDateString()) return "Hier à " + h;
+  return d.toLocaleDateString("fr-FR", {day: "numeric", month: "long"}) + " à " + h;
+}
+function toast(msg, ko) {
+  const t = document.createElement("div");
+  t.className = "toast" + (ko ? " ko" : "");
+  t.innerHTML = (ko ? ic.attention : ic.ok) + "<span>" + esc(msg) + "</span>";
+  $("toasts").appendChild(t);
+  setTimeout(() => { t.style.transition = "opacity .3s"; t.style.opacity = "0"; setTimeout(() => t.remove(), 320); }, ko ? 5200 : 3000);
+}
+async function copier(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg || "Copié"); } catch (e) { toast("Copie impossible", true); } }
+function modale(titre, texte, boutons) {
+  return new Promise((res) => {
+    $("mTitre").textContent = titre; $("mTexte").textContent = texte;
+    const r = $("mBoutons"); r.innerHTML = "";
+    const fermer = (v) => { $("modale").classList.remove("ouverte"); $("modale").onclick = null; res(v); };
+    boutons.forEach(([lib, val, cls]) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = lib; b.onclick = () => fermer(val); r.appendChild(b); });
+    $("modale").onclick = (e) => { if (e.target.id === "modale") fermer(false); };
+    $("modale").classList.add("ouverte");
+    setTimeout(() => r.firstChild && r.firstChild.focus(), 30);
+  });
+}
+function montrer(vue) {
+  for (const v of ["vueVide", "vueCharge", "vueFiche", "vueProgres", "vueFin"]) $(v).classList.toggle("cache", v !== vue);
+  $("btnAutre").classList.toggle("cache", vue === "vueVide" || vue === "vueProgres" || vue === "vueCharge");
+  if (vue === "vueVide") { $("titreExtraire").textContent = "Extraire un paquet"; $("sousExtraire").textContent = "Ouvre un pkg PS3, PS4 ou PS5, ou un jeu Switch : BillyPKG reconnaît la console tout seul."; }
+  if (vue === "vueProgres") { $("titreExtraire").textContent = modePS3 ? "Installation dans RPCS3" : "Extraction en cours"; $("sousExtraire").textContent = modePS3 ? "RPCS3 installe le paquet sans ouvrir de fenêtre. Tu peux réduire BillyPKG." : "Tu peux réduire la fenêtre, l'extraction continue."; }
+  if (vue === "vueFin") { $("titreExtraire").textContent = modePS3 ? "Installation" : "Extraction"; $("sousExtraire").textContent = ""; }
+  $("contenu").scrollTo({top: 0});
+}
+
+let page = "extraire", modePS3 = false;
+const classeType = (t) => ["PS3", "PS4", "PS5", "Switch"].includes(t) ? t.toLowerCase() : "";
+function allerA(p) {
+  page = p;
+  document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.page === p)));
+  document.querySelectorAll(".page").forEach((s) => s.classList.toggle("active", s.id === "page-" + p));
+  if (p === "historique") chargerHisto();
+  if (p === "outils") chargerOutils();
+  if (p === "biblio") chargerBiblio();
+  if (p === "parties") chargerParties();
+  if (p === "reglages") chargerReglages();
+  if (p === "emus") dessinerEmus(true);
+}
+document.querySelectorAll(".nav button").forEach((b) => b.onclick = () => allerA(b.dataset.page));
+
+let etat = {emulateurs: [], outils: []};
+const emu = (id) => (etat.emulateurs || []).find((e) => e.id === id) || {};
+function majCote() {
+  $("pKyty").classList.toggle("oui", !!emu("kyty").installe);
+  $("pShad").classList.toggle("oui", !!emu("shadps4").installe);
+  $("pRpcs3").classList.toggle("oui", !!emu("rpcs3").installe);
+  $("pEden").classList.toggle("oui", !!emu("eden").installe);
+  if (etat.version) { $("version").textContent = "Version " + etat.version; document.title = "BillyPKG " + etat.version; }
+  const nMaj = (etat.composants || []).filter((c) => c.installe && c.derniere && !c.aJour).length;
+  $("nbMajEmu").textContent = nMaj; $("nbMajEmu").classList.toggle("cache", !nMaj);
+  majBandeau(etat.maj);
+}
+function majBandeau(m) {
+  m = m || {};
+  const d = m.dispo, et = m.etat || "";
+  const visible = !!d || et === "téléchargement" || et === "installation" || et.startsWith("erreur");
+  $("majBande").classList.toggle("visible", visible);
+  $("coteMaj").classList.toggle("cache", !d);
+  if (!visible) return;
+  $("coteMajTxt").textContent = d ? "Version " + d.version + " prête" : "";
+  $("majTitre").textContent = et === "téléchargement" ? "Téléchargement de BillyPKG " + (d ? d.version : "") + "…" :
+    et === "installation" ? "Installation… la fenêtre va se recharger toute seule" :
+    et.startsWith("erreur") ? "La mise à jour n'a pas pu s'installer" : "BillyPKG " + d.version + " est disponible";
+  $("majTexte").textContent = et.startsWith("attente") ? "Elle s'installera toute seule dès que " + et.replace(/^attente : /, "") + " sera terminé." :
+    et.startsWith("erreur") ? et.replace(/^erreur : /, "") + " · nouvel essai automatique dans 30 s." :
+    d && d.notes ? d.notes : "Elle s'installe toute seule, ou tout de suite avec le bouton.";
+  $("btnMaj").classList.toggle("cache", !d || et === "téléchargement" || et === "installation");
+}
+$("btnMaj").onclick = async () => {
+  $("btnMaj").disabled = true;
+  const r = await api("maj/installer", {});
+  $("btnMaj").disabled = false;
+  if (!r.ok) return toast(r.erreur || "Mise à jour impossible pour l'instant", true);
+  toast("Mise à jour vers " + r.version + "…");
+};
+
+let info = null, sortie = "", libre = -1, besoin = 0, besoinRapide = 0, liste = null, listeCharge = false, enCoursUI = false, choixOuvert = false;
+async function choisir() {
+  if (enCoursUI || choixOuvert) return;
+  choixOuvert = true;
+  const r = await api("choisir-fichier", {});
+  choixOuvert = false;
+  if (!r.ok) return toast(r.erreur || "La fenêtre de choix n'a pas pu s'ouvrir", true);
+  if (r.chemin) analyser(r.chemin);
+}
+async function choisirDossierJeu() {
+  if (enCoursUI || choixOuvert) return;
+  choixOuvert = true;
+  const r = await api("choisir-dossier", {Titre: "Choisis le dossier du jeu extrait"});
+  choixOuvert = false;
+  if (!r.ok) return toast(r.erreur || "La fenêtre de choix n'a pas pu s'ouvrir", true);
+  if (r.chemin) analyser(r.chemin);
+}
+$("btnChoisir").onclick = choisir;
+$("btnDossier").onclick = choisirDossierJeu;
+$("btnAutre").onclick = () => { info = null; montrer("vueVide"); };
+
+async function analyser(chemin) {
+  allerA("extraire");
+  $("chargeTexte").textContent = "Lecture de l'en-tête…";
+  montrer("vueCharge");
+  const t0 = Date.now();
+  const r = await api("analyser", {Chemin: chemin});
+  await new Promise((ok) => setTimeout(ok, Math.max(0, 380 - (Date.now() - t0))));
+  if (!r.ok) { montrer(info ? "vueFiche" : "vueVide"); return toast(r.erreur || "Analyse impossible", true); }
+  if (r.info.estDossier && !r.info.ebootDir) { // pas un jeu à lui seul : peut-être un dossier qui en contient plusieurs
+    const t = await api("biblio/rechercher", {Chemin: r.info.chemin});
+    if (t.ok && t.trouves) { toastAjout(t); majCompteJeux(); majCompteHisto(); montrer(info ? "vueFiche" : "vueVide"); allerA("biblio"); return; }
+  }
+  if ((r.info.estDossier || r.info.iso || r.info.switch) && r.info.ebootDir) api("biblio/ajouter-jeu", {Chemin: r.info.chemin}).then((t) => { if (t.ok && t.nouveaux) { toastAjout(t); majCompteJeux(); majCompteHisto(); } });
+  info = r.info; sortie = r.sortie || ""; libre = r.libre; besoin = r.besoin; besoinRapide = r.besoinRapide;
+  liste = null; listeCharge = false;
+  afficherFiche();
+  montrer("vueFiche");
+  if (info.extractible && info.type === "PS5" || info.estDossier && info.ebootDir) chargerListe(false);
+}
+
+function afficherFiche() {
+  const i = info;
+  const jeuOK = (i.estDossier || i.iso || i.switch) && i.ebootDir;
+  const pkg3 = i.type === "PS3" && !i.estDossier && !i.iso;
+  const eden = emu("eden");
+  $("titreExtraire").textContent = i.switch ? (jeuOK ? "Jeu Switch" : "Fichier Switch non jouable") : i.iso ? (jeuOK ? "Image disque PS3" : "Image disque non jouable") : jeuOK ? (i.type === "PS3" ? "Jeu PS3" : "Jeu déjà extrait") : i.estDossier ? "Dossier non reconnu" : i.type === "Inconnu" ? "Fichier non reconnu" : "Paquet " + i.type;
+  $("sousExtraire").textContent = i.switch ? (jeuOK ? "Eden lance ce fichier directement, pas besoin de l'extraire." : "Voici ce que contient ton fichier.") : i.iso ? (jeuOK ? "RPCS3 lance cette image directement." : "Voici ce que contient ton image.") : jeuOK ? "Ce dossier contient un jeu prêt à lancer. Il est aussi dans ta Bibliothèque." : i.estDossier ? "Ce n'est pas un jeu extrait." : "Voici ce que contient ton fichier.";
+  $("jaquette").innerHTML = i.icone ? `<img alt="" src="/api/icone?t=${JETON}&chemin=${encodeURIComponent(i.chemin)}">` : `<span class="vide">${i.type === "Inconnu" ? "?" : esc(i.type)}</span>`;
+  $("fTitre").textContent = i.titre || i.nom;
+  $("fChemin").textContent = court(i.estDossier || i.titre ? i.chemin : i.chemin.replace(/[\\/][^\\/]*$/, ""), 90);
+  $("fChemin").title = i.chemin;
+  const b = [`<span class="badge ${classeType(i.type)}">${esc(i.type)}</span>`];
+  if (i.categorie) b.push(`<span class="badge">${esc(i.categorie)}</span>`);
+  if (i.version) b.push(`<span class="badge">Version ${esc(i.version)}</span>`);
+  if (i.switch) b.push(`<span class="badge">${esc((i.nom.split(".").pop() || "").toUpperCase())}</span>`);
+  if (jeuOK) b.push(`<span class="badge vert">${i.type === "PS3" || i.switch ? "Prêt à jouer" : "Déjà extrait"}</span>`);
+  else if (i.iso) b.push(`<span class="badge">ISO${i.chiffre ? " chiffré" : ""}</span>`);
+  else if (pkg3) { b.push(`<span class="badge">pkg PS3</span>`); if (i.dejaInstalle) b.push(`<span class="badge vert">Déjà dans RPCS3</span>`); if (i.licence) b.push(`<span class="badge">Licence .rap requise</span>`); }
+  else if (i.switch) { /* le format (NSP, XCI…) est déjà affiché */ }
+  else if (i.estDossier) b.push(`<span class="badge">Dossier</span>`);
+  else if (i.officiel) b.push(`<span class="badge">pkg officiel</span>`);
+  else if (i.type !== "Inconnu") b.push(`<span class="badge">fpkg / développement</span>`);
+  $("fBadges").innerHTML = b.join("");
+  const cel = (et, val, mono, copie) => `<div><span class="etiquette">${et}</span><b class="${mono ? "mono" : ""}"><span title="${esc(val)}">${esc(val || "—")}</span>${copie && val ? `<button class="copier" data-copie="${esc(val)}" title="Copier">${ic.copier}</button>` : ""}</b></div>`;
+  const tj = i.tailleJeu > 0 ? taille(i.tailleJeu) : i.type === "PS5" && i.extractible ? '<span class="squelette" style="display:inline-block;width:72px;height:16px"></span>' : i.type === "Inconnu" ? "—" : "≈ " + taille(i.taille);
+  $("fGrille").innerHTML = cel("Identifiant", i.titleId, true, true) + cel("Content ID", i.contentId, true, true) +
+    cel(i.estDossier ? "Taille" : "Taille du fichier", taille(i.taille)) +
+    `<div><span class="etiquette">${pkg3 ? "Une fois installé" : i.iso || i.switch ? "Taille du jeu" : "Une fois extrait"}</span><b><span id="fTailleJeu">${tj}</span></b></div>`;
+  document.querySelectorAll("[data-copie]").forEach((x) => x.onclick = () => copier(x.dataset.copie));
+  let ban;
+  if (i.probleme) {
+    const cls = i.enUtilisation || i.incomplet ? "warn" : "ko";
+    ban = `<div class="bandeau ${cls}">${i.enUtilisation ? ic.horloge : ic.attention}<div><b>${esc(i.probleme)}</b>` +
+      (i.detail ? `<details class="tech"><summary>Détails techniques</summary><pre class="mono">${esc(i.detail)}</pre></details>` : "") + `</div></div>`;
+  } else if (i.switch) {
+    const manque = !eden.installe ? "Eden n'est pas trouvé sur ce PC : indique son dossier dans l'onglet Émulateurs." :
+      !eden.cles ? "Il manque encore les clés de ta Switch (prod.keys) dans Eden : sans elles, aucun jeu ne démarre. Onglet Émulateurs → Eden pour savoir quoi faire." : "";
+    ban = `<div class="bandeau ${manque ? "warn" : "ok"}">${manque ? ic.attention : ic.ok}<div><b>Jeu Switch prêt</b>Eden le lance tel quel, pas besoin de l'extraire. Il est aussi dans ta Bibliothèque.${manque ? " " + esc(manque) : ""}` +
+      (i.detail ? `<details class="tech"><summary>Détails techniques</summary><pre class="mono">${esc(i.detail)}</pre></details>` : "") + `</div></div>`;
+  } else if (i.iso) {
+    ban = `<div class="bandeau ok">${ic.ok}<div><b>Image disque PS3 prête</b>RPCS3 la lance telle quelle, pas besoin de l'extraire. Elle est aussi dans ta Bibliothèque.${i.detail ? " " + esc(i.detail) : ""}</div></div>`;
+  } else if (i.estDossier) {
+    ban = `<div class="bandeau ok">${ic.ok}<div><b>Jeu ${esc(i.type)} prêt</b>${(i.nbFichiers || 0).toLocaleString("fr-FR")} fichiers dans ce dossier.</div></div>`;
+  } else if (pkg3) {
+    ban = `<div class="bandeau ${i.licence ? "warn" : "ok"}">${i.licence ? ic.attention : ic.ok}<div><b>${i.dejaInstalle ? "Déjà installé : l'installer à nouveau le met à jour" : "Prêt à installer dans RPCS3"}</b>` +
+      (i.licence ? "Ce paquet demande une licence (.rap) liée au compte PSN qui l'a acheté. Il s'installera, mais RPCS3 ne pourra le lancer qu'avec sa licence. BillyPKG ne fournit pas de licence." :
+        "Le paquet est complet. Un pkg PS3 ne s'extrait pas dans un dossier : RPCS3 l'installe lui-même (comme une vraie PS3), puis le jeu arrive dans ta Bibliothèque.") +
+      (i.detail ? `<details class="tech"><summary>Détails techniques</summary><pre class="mono">${esc(i.detail)}</pre></details>` : "") + `</div></div>`;
+  } else {
+    ban = `<div class="bandeau ok">${ic.ok}<div><b>Prêt à extraire</b>Le paquet est complet et lisible.</div></div>`;
+  }
+  $("fBandeau").innerHTML = ban;
+  const peutExtraire = i.extractible && !i.estDossier;
+  $("carteInstall").classList.toggle("cache", !pkg3 || !i.installable);
+  if (pkg3 && i.installable) majInstall();
+  $("carteSortie").classList.toggle("cache", !peutExtraire);
+  $("optRapide").classList.toggle("cache", i.type !== "PS5");
+  $("chkRapide").checked = false;
+  const jeuPret = (i.estDossier || i.iso || i.switch) && i.ebootDir && i.emulateur;
+  $("carteJeuPret").classList.toggle("cache", !jeuPret);
+  $("jeuPretTexte").textContent = i.switch ? "Eden lance le jeu tel quel, sans rien extraire." : i.iso ? "RPCS3 lance l'image disque telle quelle, sans rien extraire." : "Ce dossier contient un jeu extrait : lance-le directement dans l'émulateur.";
+  if (jeuPret) { $("actionsDossier").innerHTML = boutonsJeu(i.emulateur, i.ebootDir); brancherBoutonsJeu($("actionsDossier")); }
+  $("carteListe").classList.toggle("cache", !((i.extractible && i.type === "PS5" && !i.estDossier) || (i.estDossier && i.ebootDir)));
+  $("carteListe").classList.remove("ouvert");
+  $("listeTitre").textContent = "Contenu";
+  $("recherche").value = "";
+  if (peutExtraire) majSortie();
+}
+
+function majSortie() {
+  $("sChemin").textContent = court(sortie, 78); $("sChemin").title = sortie;
+  const b = $("chkRapide").checked ? besoinRapide : besoin;
+  $("pBesoin").textContent = "Il faut environ " + taille(b);
+  $("pLibre").textContent = libre >= 0 ? taille(libre) + " libres sur ce disque" : "";
+  $("pBarre").style.width = (libre > 0 ? Math.min(100, b / libre * 100) : 0) + "%";
+  const trop = libre >= 0 && b > libre;
+  $("pBarre").classList.toggle("trop", trop);
+  $("sRaison").textContent = trop ? "Pas assez de place : il manque " + taille(b - libre) + ". Libère de la place ou choisis un autre disque." : "";
+  $("btnExtraire").disabled = !info.extractible || trop;
+}
+$("chkRapide").onchange = majSortie;
+function majInstall() {
+  const e = emu("rpcs3");
+  let raison = "";
+  if (!e.installe) raison = "RPCS3 n'est pas installé : installe-le dans Émulateurs (un clic).";
+  else if (e.enMarche) raison = "RPCS3 est ouvert : ferme-le d'abord, BillyPKG l'utilise sans fenêtre.";
+  $("iTexte").innerHTML = e.installe ? `RPCS3 ${esc(e.version || "")} · firmware PS3 ${e.firmware ? esc(e.firmware) : "<b style='color:var(--warn)'>absent</b> (installe-le dans Émulateurs pour pouvoir jouer)"} · le jeu ira dans <span class="mono">${esc(court((e.dossier || "") + "\\dev_hdd0\\game", 60))}</span>` : "RPCS3, l'émulateur PS3 libre, installe le paquet lui-même.";
+  $("iRaison").textContent = raison;
+  $("btnInstaller").disabled = !!raison;
+}
+$("btnInstaller").onclick = async () => {
+  $("btnInstaller").disabled = true;
+  const r = await api("installer-ps3", {Chemin: info.chemin});
+  if (!r.ok) { majInstall(); return toast(r.erreur || "Installation impossible", true); }
+  suivre(r.travail);
+};
+$("btnChangerSortie").onclick = async () => {
+  if (choixOuvert) return;
+  choixOuvert = true;
+  const r = await api("choisir-dossier", {Depart: sortie, Titre: "Où mettre les fichiers extraits ?"});
+  choixOuvert = false;
+  if (!r.ok) return toast(r.erreur || "La fenêtre de choix n'a pas pu s'ouvrir", true);
+  if (!r.chemin) return;
+  const base = (info.nom || "jeu").replace(/\.[^.]+$/, "");
+  sortie = r.chemin.replace(/[\\/]+$/, "") + "\\" + base + " (extrait)";
+  const p = await api("place", {Dossier: r.chemin});
+  libre = p.libre;
+  majSortie();
+};
+
+async function chargerListe(ouvrir) {
+  if (listeCharge) return;
+  listeCharge = true;
+  const cible = info;
+  $("fichiers").innerHTML = '<div class="plus">Lecture du contenu…</div>';
+  const r = await api("liste", {Chemin: cible.chemin});
+  if (info !== cible) return;
+  if (!r.ok) {
+    $("fichiers").innerHTML = `<div class="plus">${esc(r.erreur || "Liste indisponible")}</div>`;
+    const tj = $("fTailleJeu"); if (tj && !(info.tailleJeu > 0)) tj.textContent = "≈ " + taille(info.taille);
+    return;
+  }
+  liste = r.liste;
+  if (r.info && r.info.tailleJeu > 0) { info.tailleJeu = r.info.tailleJeu; if (r.besoin) besoin = r.besoin; }
+  const tj = $("fTailleJeu"); if (tj) tj.textContent = taille(info.tailleJeu > 0 ? info.tailleJeu : liste.total);
+  const n = liste.fichiers.length;
+  $("listeTitre").textContent = `Contenu · ${n.toLocaleString("fr-FR")} fichier${n > 1 ? "s" : ""}`;
+  dessinerListe();
+  if (!info.estDossier) majSortie();
+  if (ouvrir) $("carteListe").classList.add("ouvert");
+}
+function dessinerListe() {
+  if (!liste) return;
+  const q = $("recherche").value.trim().toLowerCase();
+  const f = q ? liste.fichiers.filter((x) => x.chemin.toLowerCase().includes(q)) : liste.fichiers;
+  const max = 500;
+  let h = f.slice(0, max).map((x) => `<div class="${x.taille < 0 ? "chiffre" : ""}"><span title="${esc(x.chemin)}">${esc(x.chemin)}</span><span>${x.taille < 0 ? "chiffré" : taille(x.taille)}</span></div>`).join("");
+  if (f.length > max) h += `<div class="plus">… et ${(f.length - max).toLocaleString("fr-FR")} autres. Affine la recherche.</div>`;
+  if (!f.length) h = '<div class="plus">Aucun fichier ne correspond.</div>';
+  $("fichiers").innerHTML = h;
+}
+$("listeTete").onclick = () => { $("carteListe").classList.toggle("ouvert"); if (!listeCharge) chargerListe(true); };
+$("recherche").oninput = dessinerListe;
+
+let sondage = null;
+$("btnExtraire").onclick = async () => {
+  $("btnExtraire").disabled = true;
+  const r = await api("extraire", {Chemin: info.chemin, Sortie: sortie, Rapide: $("chkRapide").checked});
+  if (!r.ok) { majSortie(); return toast(r.erreur || "Extraction impossible", true); }
+  suivre(r.travail);
+};
+function suivre(t) {
+  enCoursUI = true;
+  modePS3 = t.type === "PS3";
+  allerA("extraire");
+  $("gQuoi").textContent = (t.titre || nomDe(t.source)) + "  →  " + court(t.sortie, 80);
+  majProgres(t);
+  montrer("vueProgres");
+  clearInterval(sondage);
+  sondage = setInterval(async () => { const r = await api("travail"); if (r.ok && r.travail) majProgres(r.travail); }, 700);
+}
+function majProgres(t) {
+  $("gPhase").textContent = t.phase || "Préparation";
+  const p = Math.max(0, Math.min(100, t.pct || 0));
+
+  const indet = !(t.total > 0) && p <= 0 && t.etat === "en_cours" && t.fait > 0;
+  $("gBarre").parentElement.classList.toggle("indet", indet);
+  if (!indet) { $("gBarre").style.width = p + "%"; }
+  if (indet) $("gPct").parentElement.innerHTML = '<span id="gPct">' + esc(taille(t.fait)) + '</span>';
+  else {
+    if (!$("gPct").nextElementSibling) $("gPct").parentElement.innerHTML = '<span id="gPct"></span><small>%</small>';
+    $("gPct").textContent = p > 0 && p < 10 ? p.toFixed(1).replace(".", ",") : Math.floor(p);
+  }
+  $("gFait").textContent = t.fait > 0 ? taille(t.fait) : "—";
+  $("gFaitSur").textContent = t.total > 0 ? "sur " + taille(t.total) : t.fait > 0 && t.etat === "en_cours" ? "taille finale inconnue" : "";
+  $("gVitesse").textContent = t.vitesse > 1 ? taille(t.vitesse) + "/s" : "—";
+  const reste = t.reste >= 0 && t.etat === "en_cours" && p > 1;
+  $("gReste").textContent = reste ? duree(t.reste) : t.etat === "en_cours" && !(t.total > 0) && t.fait > 0 ? "Incalculable" : "—";
+  $("gFinVers").textContent = reste ? "fin vers " + new Date(Date.now() + t.reste * 1000).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) : "";
+  const mf = /^([\d\s ]+)\s*\/\s*([\d\s ]+)/.exec(t.fichiers || "");
+  $("gFichiers").textContent = mf ? mf[1].trim() : (t.fichiers || "—");
+  $("gFichiersSur").textContent = mf ? "sur " + mf[2].trim() : "";
+  if (t.etat !== "en_cours") { clearInterval(sondage); enCoursUI = false; finir(t); }
+}
+$("btnAnnuler").onclick = async () => {
+  const ok = await modale(modePS3 ? "Arrêter l'installation ?" : "Arrêter l'extraction ?", modePS3 ? "Le jeu sera à moitié installé dans RPCS3. Tu pourras supprimer ce qui a été copié juste après." : "Les fichiers déjà extraits resteront dans le dossier de sortie. Tu pourras les supprimer juste après.", [["Continuer", false, ""], ["Arrêter", true, "danger"]]);
+  if (!ok) return;
+  const r = await api("annuler", {});
+  if (!r.ok) toast(r.erreur || "Impossible d'arrêter", true);
+};
+
+function boutonsJeu(emuId, dossier, sansCopie) {
+  const e = emu(emuId), nom = nomEmu(emuId);
+  const dis = e.installe ? "" : `disabled title="${nom} n'est pas installé sur ce PC"`;
+  return `<button class="btn prim" data-jeu="lancer" data-emu="${emuId}" data-dossier="${esc(dossier)}" ${dis}>${ic.jouer}Lancer dans ${nom}</button>` +
+    `<button class="btn" data-jeu="lanceur" data-emu="${emuId}" data-dossier="${esc(dossier)}" ${dis}>${ic.lanceur}Ouvrir ${nom}</button>` +
+    `<button class="btn" data-jeu="dossier" data-dossier="${esc(dossier)}">${ic.dossier}Ouvrir le dossier</button>` +
+    (sansCopie ? "" : `<button class="btn" data-jeu="copier" data-dossier="${esc(dossier)}">${ic.copier}Copier le chemin</button>`);
+}
+function brancherBoutonsJeu(racine) {
+  racine.querySelectorAll("[data-jeu]").forEach((b) => b.onclick = async () => {
+    const d = b.dataset.dossier;
+    if (b.dataset.jeu === "copier") return copier(d, "Chemin du jeu copié");
+    if (b.dataset.jeu === "dossier") { const r = await api("ouvrir", {Chemin: d}); if (!r.ok) toast(r.erreur, true); return; }
+    b.disabled = true; setTimeout(() => b.disabled = false, 2500);
+    const r = await api("lancer", {Emulateur: b.dataset.emu, Dossier: d, Lanceur: b.dataset.jeu === "lanceur"});
+    if (!r.ok) return toast(r.erreur || "Lancement impossible", true);
+    toast(b.dataset.jeu === "lanceur" ? "Émulateur ouvert" : "Lancement du jeu…");
+    if (r.partie) suivrePartie(r.partie);
+  });
+}
+
+function finir(t) {
+  const c = $("finCarte"), nom = esc(t.titre || nomDe(t.source));
+  if (t.etat === "fini") {
+    const jeu = t.dossierJeu, kyty = t.emulateur === "kyty";
+    c.innerHTML = `<div class="sceau">${ic.ok}</div><h2>${t.type === "PS3" ? "Installé dans RPCS3" : "Extraction terminée"}</h2>
+      <p>${nom} · ${taille(t.fait)} en ${duree(t.fin - t.debut)}</p>
+      ${t.type === "PS3" && t.message && t.message !== "Installé dans RPCS3." ? `<p style="max-width:620px;margin:10px auto 0;color:var(--doux)">${esc(t.message)}</p>` : ""}
+      <div class="chemin" style="max-width:660px;margin:20px auto 0">${ic.dossier}<span class="mono" title="${esc(jeu || t.sortie)}">${esc(court(jeu || t.sortie, 80))}</span><button class="copier" data-jeu="copier" data-dossier="${esc(jeu || t.sortie)}" title="Copier le chemin" aria-label="Copier le chemin">${ic.copier}</button></div>
+      <div class="rangee" id="finActions">${jeu ? boutonsJeu(t.emulateur, jeu, true) :
+        `<button class="btn prim" data-jeu="dossier" data-dossier="${esc(t.sortie)}">${ic.dossier}Ouvrir le dossier</button>`}</div>
+      <div class="note">${t.type === "PS3" ? (jeu ? "Le jeu est dans ta Bibliothèque. « Lancer » l'ouvre dans RPCS3 avec le journal en direct." : "Ce contenu complète un jeu : lance le jeu lui-même depuis la Bibliothèque.") : t.rapide ? "Programmes extraits dans le dossier <span class=mono>source</span> : c'est ce qu'il faut pour AnyPS5." :
+        kyty ? "Astuce : dans KytyPS5, ajoute ce dossier dans <b>Global settings → Game folders</b> pour le retrouver dans la liste." :
+        "Le dossier est ajouté à la liste des jeux de shadPS4 dès que tu cliques « Lancer » ou « Ouvrir shadPS4 »."}</div>`;
+  } else {
+    const annule = t.etat === "annule";
+    c.innerHTML = `<div class="sceau ${annule ? "neutre" : "ko"}">${annule ? ic.pause : ic.ko}</div>
+      <h2>${t.type === "PS3" ? (annule ? "Installation arrêtée" : "L'installation n'a pas abouti") : annule ? "Extraction arrêtée" : "L'extraction n'a pas abouti"}</h2><p>${esc(t.message)}</p>
+      ${t.detail ? `<details class="tech" style="max-width:660px;margin:16px auto 0;text-align:left"><summary>Détails techniques</summary><pre class="mono">${esc(t.detail)}</pre></details>` : ""}
+      <div class="rangee">${t.creeParMoi ? `<button class="btn danger" id="btnSupprPartiel">${t.type === "PS3" ? "Supprimer ce qui a été copié" : "Supprimer le dossier partiel"}</button>` : ""}
+        <button class="btn" id="btnReessayer">Réessayer</button><button class="btn prim" id="btnNouveau">Choisir un autre paquet</button></div>`;
+    const s = $("btnSupprPartiel");
+    if (s) s.onclick = async () => {
+      if (!await modale("Supprimer le dossier partiel ?", t.sortie, [["Garder", false, ""], ["Supprimer", true, "danger"]])) return;
+      const r = await api("supprimer-partiel", {});
+      if (!r.ok) return toast(r.erreur, true);
+      toast("Dossier supprimé"); s.remove();
+    };
+    $("btnReessayer").onclick = () => analyser(t.source);
+    $("btnNouveau").onclick = choisir;
+  }
+  brancherBoutonsJeu(c);
+  montrer("vueFin");
+  majCompteHisto();
+}
+
+async function majCompteHisto() {
+  const r = await api("historique");
+  const n = r.ok ? r.historique.length : 0;
+  $("nbHisto").textContent = n; $("nbHisto").classList.toggle("cache", !n);
+  return r;
+}
+async function chargerHisto() {
+  const r = await majCompteHisto();
+  const h = r.ok ? r.historique : [];
+  $("btnToutEffacer").classList.toggle("cache", !h.length);
+  if (!h.length) { $("listeHisto").innerHTML = `<div class="vide-etat">${ic.horloge}<b>Aucune extraction pour l'instant</b>Tes extractions apparaîtront ici.</div>`; return; }
+  $("listeHisto").innerHTML = h.map((x) => {
+    const lib = {fini: "Terminée", erreur: "Échec", annule: "Arrêtée", ajoute: "Ajouté (déjà extrait)"}[x.etat] || x.etat;
+    const jouable = (x.etat === "fini" || x.etat === "ajoute") && x.dossierJeu && x.existe && emu(x.emulateur).installe;
+    return `<div class="ligne-h"><div class="ico ${esc(x.type.toLowerCase())}">${esc(x.type)}</div>
+      <div style="min-width:0"><b>${esc(x.titre || nomDe(x.source))}<span class="etat ${esc(x.etat)}">${lib}</span></b>
+      <small>${quand(x.date)}${x.taille > 0 ? " · " + taille(x.taille) : ""}${x.duree > 0 ? " · " + duree(x.duree) : ""}${!x.existe && (x.etat === "fini" || x.etat === "ajoute") ? " · dossier supprimé" : ""}</small></div>
+      <div class="rangee">${jouable ? `<button class="btn petit prim" data-h="lancer" data-emu="${esc(x.emulateur)}" data-d="${esc(x.dossierJeu)}">${ic.jouer}Lancer</button>` : ""}
+        ${x.existe ? `<button class="btn petit" data-h="dossier" data-d="${esc(x.dossierJeu || x.sortie)}">${ic.dossier}Dossier</button>` : ""}
+        <button class="btn petit" data-h="retirer" data-id="${esc(x.id)}" title="Retirer de l'historique" aria-label="Retirer">${ic.ko}</button></div></div>`;
+  }).join("");
+  $("listeHisto").querySelectorAll("[data-h]").forEach((b) => b.onclick = async () => {
+    if (b.dataset.h === "lancer") { const r = await api("lancer", {Emulateur: b.dataset.emu, Dossier: b.dataset.d}); if (!r.ok) return toast(r.erreur, true); toast("Lancement du jeu…"); suivrePartie(r.partie); }
+    if (b.dataset.h === "dossier") { const r = await api("ouvrir", {Chemin: b.dataset.d}); if (!r.ok) toast(r.erreur, true); }
+    if (b.dataset.h === "retirer") { await api("historique", {Effacer: b.dataset.id}); chargerHisto(); }
+  });
+}
+$("btnToutEffacer").onclick = async () => {
+  if (await modale("Effacer l'historique ?", "Seule la liste est effacée : les dossiers extraits restent sur ton PC.", [["Annuler", false, ""], ["Effacer", true, "danger"]])) {
+    await api("historique", {Effacer: "*"}); chargerHisto();
+  }
+};
+
+let suiviOutil = null;
+async function chargerOutils() {
+  const r = await api("etat"); if (r.ok !== false) { etat = r; majCote(); }
+  $("listeOutils").innerHTML = (etat.outils || []).map((o) => {
+    const enc = o.etat === "téléchargement", err = (o.etat || "").startsWith("erreur");
+    const puce = enc ? '<span class="puce encours">Téléchargement…</span>' : err ? '<span class="puce ko">Erreur</span>' :
+      o.installe ? '<span class="puce oui">Installé · vérifié</span>' : '<span class="puce non">Téléchargé au besoin</span>';
+    return `<div class="carte outil"><div class="tete"><div><h3>${esc(o.nom)}</h3><p>${esc(o.role)}</p></div>${puce}</div>
+      <div class="rangee" style="gap:18px;color:var(--doux);font-size:13px"><span>Version <b style="color:var(--texte)">${esc(o.version)}</b></span><span>Empreinte SHA-256 vérifiée</span></div>
+      ${err ? `<div class="bandeau ko" style="margin:0">${ic.attention}<div>${esc(o.etat.replace(/^erreur : /, ""))}</div></div>` : ""}
+      ${o.installe ? `<div class="chem mono" title="${esc(o.chemin)}">${esc(court(o.chemin, 64))}</div>` : ""}
+      <div class="rangee">${o.installe ? `<button class="btn petit" data-o="voir" data-id="${o.id}">${ic.dossier}Voir</button><button class="btn petit" data-o="installer" data-id="${o.id}">Réinstaller</button>` :
+        `<button class="btn petit prim" data-o="installer" data-id="${o.id}" ${enc ? "disabled" : ""}>${ic.dl}Télécharger</button>`}
+        <a class="lienweb" href="${esc(o.source)}" target="_blank" rel="noopener">${ic.web}Page officielle</a></div></div>`;
+  }).join("");
+  document.querySelectorAll("#listeOutils [data-o]").forEach((b) => b.onclick = async () => {
+    if (b.dataset.o === "voir") return api("outils/ouvrir", {ID: b.dataset.id});
+    await api("outils/installer", {ID: b.dataset.id});
+    chargerOutils();
+    clearInterval(suiviOutil);
+    suiviOutil = setInterval(async () => {
+      const r = await api("etat"); if (r.ok === false) return; etat = r;
+      const o = (r.outils || []).find((x) => x.id === b.dataset.id);
+      if (!o || o.etat !== "téléchargement") {
+        clearInterval(suiviOutil); if (page === "outils") chargerOutils();
+        if (o && o.installe && !o.etat) toast(o.nom + " est prêt"); else if (o && o.etat) toast(o.etat, true);
+      }
+    }, 900);
+  });
+}
+
+// ================= 1.1 : bibliothèque =================
+let biblio = {jeux: [], dossiers: []};
+const nomEmu = (id) => id === "kyty" ? "KytyPS5" : id === "shadps4" ? "shadPS4" : id === "rpcs3" ? "RPCS3" : id === "eden" ? "Eden" : id;
+async function majCompteJeux() {
+  const r = await api("biblio");
+  if (r.ok) { biblio = r; if (r.emulateurs) etat.emulateurs = r.emulateurs; }
+  const n = (biblio.jeux || []).length;
+  $("nbJeux").textContent = n; $("nbJeux").classList.toggle("cache", !n);
+  return r;
+}
+function bandeauPartie(p) {
+  if (!p || p.etat !== "en_cours") return "";
+  return `<div class="enjeu"><span class="rond"></span><div><b>${esc(p.titre)} est en cours</b><small>${esc(nomEmu(p.emulateur))} · lancé ${quand(p.debut).toLowerCase()} · réglages ${p.profil === "jeu" ? "du jeu" : "communs"}</small></div>
+    <button class="btn petit" data-journal="${esc(p.id)}">Journal en direct</button><button class="btn petit danger" data-arret="1" style="margin-left:0">Arrêter le jeu</button></div>`;
+}
+function brancherArret(racine) {
+  racine.querySelectorAll("[data-journal]").forEach((b) => b.onclick = () => ouvrirJournal(b.dataset.journal));
+  racine.querySelectorAll("[data-arret]").forEach((b) => b.onclick = async () => {
+    if (!await modale("Arrêter le jeu ?", "L'émulateur sera fermé. Ce qui n'est pas sauvegardé dans le jeu sera perdu.", [["Continuer", false, ""], ["Arrêter", true, "danger"]])) return;
+    const r = await api("partie/arreter", {});
+    if (!r.ok) toast(r.erreur, true);
+  });
+}
+async function chargerBiblio() {
+  const r = await majCompteJeux();
+  $("enJeu").innerHTML = bandeauPartie(r.partie || partieVue); brancherArret($("enJeu"));
+  const jeux = biblio.jeux || [];
+  $("listeDossiers").innerHTML = (biblio.dossiers || []).map((d) => `<span title="${esc(d)}">${ic.dossier.replace("<svg", '<svg width="14" height="14"')}<em class="mono">${esc(court(d, 60))}</em><button data-retd="${esc(d)}" title="Ne plus surveiller" aria-label="Ne plus surveiller">${ic.ko}</button></span>`).join("") ||
+    '<span style="padding-right:12px">Aucun dossier pour l\'instant</span>';
+  $("listeDossiers").querySelectorAll("[data-retd]").forEach((b) => b.onclick = async () => { await api("biblio/retirer-dossier", {Chemin: b.dataset.retd}); chargerBiblio(); });
+  if (!jeux.length) {
+    $("listeJeux").innerHTML = `<div class="carte"><div class="vide-etat">${S('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 1.6)}<b>Aucun jeu pour l'instant</b>Extrais un paquet, ou ajoute un jeu déjà extrait (bouton en haut, ou glisse son dossier ici).</div></div>`;
+    return;
+  }
+  const enCours = partieVue && partieVue.etat === "en_cours";
+  $("listeJeux").innerHTML = `<div class="biblio">` + jeux.map((j) => {
+    const e = emu(j.emulateur), ok = e.installe && !enCours;
+    const raison = !e.installe ? nomEmu(j.emulateur) + " n'est pas installé" : enCours ? "Une partie est déjà en cours" : "Jouer dans " + nomEmu(j.emulateur);
+    const der = j.dernierJeu ? (j.dernierEtat === "plante" ? '<span class="puce ko mini">A planté</span>' : "Joué " + quand(j.dernierJeu).toLowerCase()) : "Jamais lancé";
+    return `<div class="jeu"><div class="couv">${j.icone ? `<img alt="" loading="lazy" src="/api/biblio/icone?t=${JETON}&chemin=${encodeURIComponent(j.chemin)}">` : `<span class="vide">${esc(j.type)}</span>`}
+        <span class="badge ${classeType(j.type)}">${esc(j.type)}</span>
+        <button class="jouer" data-b="jouer" data-d="${esc(j.chemin)}" data-emu="${esc(j.emulateur)}" title="${esc(raison)}" aria-label="${esc(raison)}" ${ok ? "" : "disabled"}>${ic.jouer}</button></div>
+      <div class="infos"><b title="${esc(j.titre)}">${esc(j.titre || nomDe(j.chemin))}</b>
+        <small>${esc(j.titleId || "")}${j.version ? " · v" + esc(j.version) : ""}${j.taille > 0 ? " · " + taille(j.taille) : ""}</small>
+        <small>${der}${j.profilJeu ? " · réglages perso" : ""}</small>
+        <div class="pied"><button class="btn petit prim" data-b="jouer" data-d="${esc(j.chemin)}" data-emu="${esc(j.emulateur)}" ${ok ? "" : "disabled"} title="${esc(raison)}">${ic.jouer}Jouer</button>
+          <button class="btn petit carre" data-b="regl" data-id="${esc(j.titleId)}" title="Réglages du jeu" aria-label="Réglages du jeu">${S('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>')}</button>
+          <button class="btn petit carre" data-b="dossier" data-d="${esc(j.chemin)}" title="Ouvrir le dossier" aria-label="Ouvrir le dossier">${ic.dossier}</button>
+          <button class="btn petit carre" data-b="masquer" data-d="${esc(j.chemin)}" data-t="${esc(j.titre)}" title="Retirer de la bibliothèque" aria-label="Retirer de la bibliothèque">${ic.ko}</button></div></div></div>`;
+  }).join("") + `</div>`;
+  $("listeJeux").querySelectorAll("[data-b]").forEach((b) => b.onclick = async () => {
+    const k = b.dataset.b;
+    if (k === "jouer") {
+      b.disabled = true;
+      const r = await api("jouer", {Dossier: b.dataset.d, Emulateur: b.dataset.emu});
+      if (!r.ok) { b.disabled = false; return toast(r.erreur || "Lancement impossible", true); }
+      toast("Lancement du jeu…"); suivrePartie(r.partie); chargerBiblio();
+    }
+    if (k === "regl") { reglageVoulu = b.dataset.id; allerA("reglages"); }
+    if (k === "dossier") { const r = await api("ouvrir", {Chemin: b.dataset.d}); if (!r.ok) toast(r.erreur, true); }
+    if (k === "masquer") {
+      if (!await modale("Retirer « " + b.dataset.t + " » ?", "Il disparaît seulement de la bibliothèque : le dossier du jeu reste sur ton PC.", [["Annuler", false, ""], ["Retirer", true, "danger"]])) return;
+      await api("biblio/masquer", {Chemin: b.dataset.d}); chargerBiblio();
+    }
+  });
+}
+function toastAjout(r) {
+  const n = r.trouves || 0, nv = r.nouveaux || 0;
+  if (n === 1) toast(nv ? "« " + r.jeux[0].titre + " » ajouté à la bibliothèque" : "« " + r.jeux[0].titre + " » était déjà dans la bibliothèque");
+  else toast(n + " jeux trouvés" + (nv ? ", dont " + nv + " nouveau" + (nv > 1 ? "x" : "") : ", tous déjà dans la bibliothèque"));
+}
+async function ajouterJeux(route, chemin) {
+  if (choixOuvert) return null;
+  if (!chemin) choixOuvert = true;
+  const r = await api(route, chemin ? {Chemin: chemin} : {});
+  choixOuvert = false;
+  if (!r.ok) { toast(r.erreur || "Ajout impossible", true); return null; }
+  if (r.annule) return null;
+  toastAjout(r); majCompteJeux(); majCompteHisto();
+  if (page === "biblio") chargerBiblio();
+  return r;
+}
+$("btnAjoutJeu").onclick = () => ajouterJeux("biblio/ajouter-jeu");
+$("btnRechercher").onclick = () => ajouterJeux("biblio/rechercher");
+$("btnAjoutDossier").onclick = async () => {
+  if (choixOuvert) return;
+  choixOuvert = true;
+  const r = await api("biblio/ajouter", {});
+  choixOuvert = false;
+  if (!r.ok) return toast(r.erreur || "Impossible d'ajouter ce dossier", true);
+  if (r.annule) return;
+  toast(r.trouves ? r.trouves + " jeu" + (r.trouves > 1 ? "x" : "") + " trouvé" + (r.trouves > 1 ? "s" : "") : "Dossier ajouté, aucun jeu dedans pour l'instant", !r.trouves);
+  chargerBiblio();
+};
+
+// ================= 1.1 : parties et diagnostic =================
+let partieVue = null;
+function suivrePartie(p, sansJournal) {
+  if (!p) return;
+  partieVue = p;
+  if (!sansJournal && !(journal.id === p.id && $("tiroir").classList.contains("ouvert"))) ouvrirJournal(p.id);
+  if (page === "biblio") chargerBiblio();
+  if (page === "parties") chargerParties();
+}
+function verifierPartie(p) {
+  const avant = partieVue;
+  if (p && p.etat === "en_cours") { if (!avant || avant.id !== p.id) suivrePartie(p, true); else partieVue = p; return; }
+  if (avant && avant.etat === "en_cours") {
+    partieVue = null;
+    api("parties").then((r) => {
+      const fin = r.ok && (r.parties || []).find((x) => x.id === avant.id);
+      if (fin && fin.etat === "plante" && !(journal.id === fin.id && $("tiroir").classList.contains("ouvert"))) { toast(avant.titre + " a planté : regarde l'explication dans Parties", true); allerA("parties"); }
+      else if (page === "parties") chargerParties();
+      if (page === "biblio") chargerBiblio();
+      majCompteJeux();
+    });
+  }
+}
+const libEtat = {en_cours: ["En cours", "encours"], ferme: ["Fermé normalement", "oui"], plante: ["A planté", "ko"], arrete: ["Arrêté", "non"]};
+async function chargerParties() {
+  const r = await api("parties");
+  const enc = r.ok ? r.enCours : null;
+  $("enJeu2").innerHTML = bandeauPartie(enc); brancherArret($("enJeu2"));
+  const h = (r.ok ? r.parties || [] : []).slice().sort((a, b) => b.debut - a.debut);
+  const nPl = h.filter((x) => x.etat === "plante").length;
+  $("nbPlantes").textContent = nPl; $("nbPlantes").classList.toggle("cache", !nPl);
+  $("btnEffacerParties").classList.toggle("cache", !h.length);
+  if (!h.length) { $("listeParties").innerHTML = `<div class="vide-etat">${S('<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.1 2.3L9 15h6l1.9 2.3A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/>', 1.6)}<b>Aucune partie pour l'instant</b>Lance un jeu depuis la Bibliothèque : s'il plante, l'explication apparaîtra ici.</div>`; return; }
+  $("listeParties").innerHTML = h.map((p) => {
+    const [lib, cls] = libEtat[p.etat] || [p.etat, "non"], d = p.diagnostic || {};
+    const grave = p.etat === "plante";
+    const sceau = grave ? `<div class="sceau ko">${ic.ko}</div>` : p.etat === "en_cours" ? `<div class="sceau neutre">${ic.jouer}</div>` : `<div class="sceau ${p.etat === "arrete" ? "neutre" : ""}">${p.etat === "arrete" ? ic.pause : ic.ok}</div>`;
+    const dur = p.fin > p.debut ? " · " + duree(p.fin - p.debut) : "";
+    return `<div class="diag"><div class="tete">${sceau}<div style="min-width:0;flex:1">
+        <h3>${esc(p.titre)} <span class="puce ${cls} mini">${lib}</span></h3>
+        <small style="color:var(--pale)">${quand(p.debut)}${dur} · ${esc(nomEmu(p.emulateur))}${p.versionEmu ? " " + esc(p.versionEmu) : ""}${d.code ? " · code " + esc(d.code) : ""}</small>
+        ${d.titre && p.etat !== "en_cours" ? `<p class="exp"><b style="color:#fff">${esc(d.titre)}</b><br>${esc(d.explication || "")}</p>` : ""}
+        ${(d.conseils || []).length ? `<ul>${d.conseils.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+        ${d.extrait ? `<details class="tech"><summary>Lignes utiles du journal</summary><pre class="mono">${esc(d.extrait)}</pre></details>` : ""}
+        ${p.etat !== "en_cours" ? `<div class="rangee"><button class="btn petit" data-p="rapport" data-id="${esc(p.id)}">${ic.copier}Copier le rapport</button>
+          ${p.journal ? `<button class="btn petit" data-p="voirj" data-id="${esc(p.id)}">Voir le journal</button>` : ""}
+          ${grave && p.titleId ? `<button class="btn petit" data-p="regl" data-id="${esc(p.titleId)}">Changer les réglages du jeu</button>` : ""}
+          <button class="btn petit prim" data-p="rejouer" data-d="${esc(p.dossier)}" data-emu="${esc(p.emulateur)}">${ic.jouer}Relancer</button></div>` : ""}
+      </div></div></div>`;
+  }).join("");
+  $("listeParties").querySelectorAll("[data-p]").forEach((b) => b.onclick = async () => {
+    const k = b.dataset.p;
+    if (k === "rapport") { const r = await api("partie/rapport?id=" + encodeURIComponent(b.dataset.id)); r.ok ? copier(r.texte, "Rapport copié : colle-le dans ton message d’aide (forum, issue GitHub…)") : toast(r.erreur, true); }
+    if (k === "voirj") ouvrirJournal(b.dataset.id);
+    if (k === "regl") { reglageVoulu = b.dataset.id; allerA("reglages"); }
+    if (k === "rejouer") { const r = await api("jouer", {Dossier: b.dataset.d, Emulateur: b.dataset.emu}); if (!r.ok) return toast(r.erreur, true); toast("Lancement du jeu…"); suivrePartie(r.partie); }
+  });
+}
+$("btnEffacerParties").onclick = async () => {
+  if (await modale("Effacer les parties ?", "La liste et les journaux gardés par BillyPKG sont effacés. Les jeux et les sauvegardes ne sont pas touchés.", [["Annuler", false, ""], ["Effacer", true, "danger"]])) {
+    await api("parties/effacer", {}); chargerParties();
+  }
+};
+
+// ================= 1.1 : réglages par jeu =================
+let reglageVoulu = "", profilCourant = null, profilDef = null;
+const CHAMPS = {
+  image: [
+    ["resolution", "choix", "Résolution", "Taille de la fenêtre du jeu.", [["1280x720", "1280 × 720 (720p)"], ["1920x1080", "1920 × 1080 (1080p)"], ["2560x1440", "2560 × 1440 (1440p)"], ["3840x2160", "3840 × 2160 (4K)"]]],
+    ["presentation", "choix", "Synchronisation", "Mailbox : fluide sans saccades. Fifo : V-Sync. Immediate : le plus rapide, peut déchirer l'image.", [["Mailbox", "Mailbox (conseillé)"], ["Fifo", "Fifo (V-Sync)"], ["Immediate", "Immediate"]]],
+    ["pleinEcran", "oui", "Plein écran", "Lance le jeu directement en plein écran."],
+    ["cacheShaders", "oui", "Cache des shaders", "Moins de saccades après la première partie."],
+    ["afficherFps", "oui", "Afficher les FPS", "Petit compteur dans la fenêtre du jeu. Pendant la partie : F10 le cache ou le remet (shadPS4), F2 ouvre ou ferme le panneau (KytyPS5). RPCS3 : compteur en haut à gauche."],
+    ["sansLogos", "oui", "Passer les logos de démarrage", ""],
+    ["modePro", "oui", "Mode console Pro", "PS4 Pro / PS5 Pro : plus de puissance pour les jeux compatibles."],
+    ["cacherSouris", "oui", "Cacher la souris", ""],
+  ],
+  kyty: [
+    ["langue", "choix", "Langue de la console", "", [["2", "Français"], ["1", "Anglais"], ["3", "Espagnol"], ["4", "Allemand"], ["5", "Italien"]]],
+    ["amdCpu", "oui", "Mode processeur AMD", "À activer seulement si un jeu plante au démarrage."],
+    ["guestTsc", "oui", "Horloge du jeu (TSC)", "Corrige certains jeux trop rapides ou trop lents."],
+    ["redzone", "oui", "Protection de pile (redzone)", "Contourne certains plantages au chargement."],
+    ["readbackLin", "oui", "Relecture GPU linéaire", "Corrige des textures noires, plus lent."],
+    ["readbackTuil", "oui", "Relecture GPU en tuiles", "Corrige des textures noires, plus lent."],
+    ["readbackStoc", "oui", "Relecture GPU du stockage", "Corrige des effets manquants, plus lent."],
+    ["floatRapide", "oui", "Calculs rapides", "Plus de vitesse, rarement des défauts d'image."],
+    ["emulerPsn", "oui", "Simuler le PlayStation Network", "Pour les jeux qui bloquent sans connexion."],
+    ["playGo", "oui", "PlayGo", "Pour les jeux qui attendent un téléchargement."],
+    ["hdr", "oui", "HDR", "Seulement si ton écran est HDR."],
+    ["etirer", "oui", "Étirer l'image", "Remplit l'écran au lieu de garder les bandes noires."],
+  ],
+  shad: [
+    ["frequence", "choix", "Fréquence d'images", "Au-delà de 60, certains jeux tournent alors en accéléré (physique, sons, cinématiques). Si c'est le cas, remets 60.", [["60", "60 images/s (normal)"], ["90", "90 images/s"], ["120", "120 images/s"], ["144", "144 images/s"]]],
+    ["fsr", "oui", "FSR (netteté)", "Agrandit l'image avec AMD FSR."],
+    ["copieTampons", "oui", "Copie des tampons GPU", "Corrige des jeux qui plantent sur certaines images."],
+    ["relectures", "oui", "Relectures GPU", "Corrige des effets manquants, plus lent."],
+  ],
+};
+function dessinerChamps(id, liste, p) {
+  $(id).innerHTML = liste.map(([k, type, lib, aide, opts]) => type === "oui" ?
+    `<label class="interrupteur"><input type="checkbox" data-k="${k}" ${p[k] ? "checked" : ""}><span class="rail"></span><span><b>${esc(lib)}</b>${aide ? `<small>${esc(aide)}</small>` : ""}</span></label>` :
+    `<div class="reglage"><label for="f-${k}">${esc(lib)}</label><select class="choix" id="f-${k}" data-k="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(p[k]) === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${aide ? `<small>${esc(aide)}</small>` : ""}</div>`).join("");
+}
+function lireChamps() {
+  const p = Object.assign({}, profilCourant);
+  document.querySelectorAll("#page-reglages [data-k]").forEach((el) => {
+    const k = el.dataset.k;
+    p[k] = el.type === "checkbox" ? el.checked : k === "langue" || k === "gpu" || k === "frequence" ? parseInt(el.value, 10) : el.value;
+  });
+  return p;
+}
+async function chargerReglages() {
+  if (!(biblio.jeux || []).length) await majCompteJeux();
+  const jeux = (biblio.jeux || []).filter((j) => j.titleId);
+  const vu = new Set(), opts = ['<option value="">Tous les jeux (réglages communs)</option>'];
+  for (const j of jeux) { if (vu.has(j.titleId)) continue; vu.add(j.titleId); opts.push(`<option value="${esc(j.titleId)}" data-type="${esc(j.type)}">${esc(j.titre || j.titleId)} · ${esc(j.type)} · ${esc(j.titleId)}</option>`); }
+  $("selJeu").innerHTML = opts.join("");
+  if (reglageVoulu && vu.has(reglageVoulu)) $("selJeu").value = reglageVoulu;
+  reglageVoulu = "";
+  afficherProfil();
+}
+async function afficherProfil() {
+  const id = $("selJeu").value, opt = $("selJeu").selectedOptions[0], type = opt ? opt.dataset.type : "";
+  const r = await api("profil?titleId=" + encodeURIComponent(id));
+  if (!r.ok) return toast(r.erreur || "Réglages illisibles", true);
+  profilCourant = id ? r.profil : r.commun; profilDef = r.defaut;
+  $("profilOrigine").textContent = !id ? "Utilisés par tous les jeux qui n'ont pas leurs propres réglages." :
+    r.propre ? "Ce jeu a ses propres réglages." : "Ce jeu utilise les réglages communs. Enregistre pour lui donner les siens.";
+  $("btnOublierProfil").classList.toggle("cache", !(id && r.propre));
+  $("carteKyty").classList.toggle("cache", type === "PS4" || type === "PS3" || type === "Switch");
+  $("carteShad").classList.toggle("cache", type === "PS5" || type === "PS3" || type === "Switch");
+  $("notePS3").classList.toggle("cache", type !== "PS3");
+  $("noteSwitch").classList.toggle("cache", type !== "Switch");
+  dessinerChamps("formImage", CHAMPS.image, profilCourant);
+  dessinerChamps("formKyty", CHAMPS.kyty, profilCourant);
+  dessinerChamps("formShad", CHAMPS.shad, profilCourant);
+}
+$("selJeu").onchange = afficherProfil;
+$("btnSauverProfil").onclick = async () => {
+  const id = $("selJeu").value;
+  const r = await api("profil", {TitleID: id, Commun: !id, Profil: lireChamps()});
+  if (!r.ok) return toast(r.erreur || "Enregistrement impossible", true);
+  toast(id ? "Réglages du jeu enregistrés" : "Réglages communs enregistrés");
+  afficherProfil(); majCompteJeux();
+};
+$("btnDefautProfil").onclick = () => { if (!profilDef) return; profilCourant = Object.assign({}, profilDef); dessinerChamps("formImage", CHAMPS.image, profilCourant); dessinerChamps("formKyty", CHAMPS.kyty, profilCourant); dessinerChamps("formShad", CHAMPS.shad, profilCourant); toast("Valeurs conseillées remises : pense à enregistrer"); };
+$("btnOublierProfil").onclick = async () => {
+  const id = $("selJeu").value;
+  if (!await modale("Revenir aux réglages communs ?", "Les réglages propres à ce jeu seront oubliés.", [["Annuler", false, ""], ["Oublier", true, "danger"]])) return;
+  await api("profil/oublier", {TitleID: id}); toast("Ce jeu utilise maintenant les réglages communs"); afficherProfil(); majCompteJeux();
+};
+
+// ================= 1.1 : émulateurs =================
+let suiviEmu = null, fw = {}, suiviFw = null;
+function suivreFirmware() {
+  if (suiviFw) return;
+  suiviFw = setInterval(async () => {
+    const r = await api("rpcs3/firmware");
+    if (!r.ok) return;
+    fw = r;
+    if (!/^(téléchargement|installation)$/.test(r.etat || "")) {
+      clearInterval(suiviFw); suiviFw = null;
+      if (r.etat === "fini") toast("Firmware PS3 " + (r.firmware || "") + " installé"); else if ((r.etat || "").startsWith("erreur")) toast(r.etat.replace(/^erreur : /, ""), true);
+      dessinerEmus(true); return;
+    }
+    if (page === "emus") dessinerEmus(false);
+  }, 1000);
+}
+// Eden (Switch) : installé à la main par l'utilisateur. Pas de mise à jour automatique, pas de clés ni de firmware fournis.
+function carteEden(e) {
+  const prete = e.installe && e.cles;
+  const puce = !e.installe ? '<span class="puce non">Non trouvé</span>' : !e.cles ? '<span class="puce ko">Clés manquantes</span>' : !e.firmwareOk ? '<span class="puce encours">Firmware manquant</span>' : '<span class="puce oui">Prêt</span>';
+  const ligne = (titre, texte, ok, okTxt, koTxt, detail) => `<div class="compo"><div><b>${titre}</b><br><small>${texte}</small></div>
+    <div style="text-align:right">${ok ? `<span class="puce oui mini">${okTxt}</span>` : `<span class="puce ko mini">${koTxt}</span>`}</div>
+    <div class="vers"><span>${detail}</span></div></div>`;
+  return `<div class="carte pad"><div class="outil" style="padding:0"><div class="tete"><div><h3>Eden</h3><p>Émulateur Switch${e.enMarche ? " · ouvert en ce moment" : ""} · successeur de yuzu</p></div>${puce}</div></div>
+    <div style="margin-top:14px">
+      ${ligne("Eden", "Installé par toi. Mise à jour d'Eden : manuelle (télécharge la nouvelle version sur sa page officielle).", e.installe, "Trouvé", "Absent",
+        e.installe ? `Dossier : <strong class="mono" title="${esc(e.dossier)}">${esc(court(e.dossier || "", 60))}</strong>${e.version ? ` · version <strong class="mono">${esc(e.version)}</strong>` : " · version affichée après un premier lancement"}` : `Cherché dans <span class="mono">${esc(court(e.dossier || "", 60))}</span>`)}
+      ${e.installe ? ligne("Clés de ta Switch (prod.keys)", "Obligatoires pour lire les jeux. Elles s'extraient de TA Switch avec Lockpick_RCM : BillyPKG ne les fournit pas.", e.cles, "Présentes", "Absentes",
+        `À copier dans <span class="mono" title="${esc(e.dossierCles)}">${esc(court(e.dossierCles || "", 60))}</span> (prod.keys et title.keys)`) : ""}
+      ${e.installe ? ligne("Firmware Switch", "Système de la console, demandé par beaucoup de jeux. Il s'installe dans Eden : Outils → Installer le firmware, avec le firmware de ta Switch.", e.firmwareOk, "Installé", "Absent",
+        `Dossier utilisateur d'Eden : <span class="mono" title="${esc(e.dossierUser)}">${esc(court(e.dossierUser || "", 60))}</span>`) : ""}
+    </div>
+    ${e.installe && !prete ? `<div class="bandeau warn" style="margin-top:14px">${ic.attention}<div><b>Avant de jouer</b>1. Avec Lockpick_RCM sur ta Switch, récupère <span class="mono">prod.keys</span> et <span class="mono">title.keys</span>. 2. Clique « Ouvrir le dossier des clés » et copie-les dedans. 3. Ouvre Eden → Outils → Installer le firmware. Relance ensuite le jeu depuis BillyPKG.</div></div>` : ""}
+    <div class="rangee" style="margin-top:14px">
+      ${e.installe ? `<button class="btn petit ${e.cles ? "" : "prim"}" data-e="eden-ouvrir" data-quoi="cles">${ic.dossier}Ouvrir le dossier des clés</button>` : ""}
+      ${e.installe ? `<button class="btn petit" data-e="eden-lancer">${ic.lanceur}Ouvrir Eden (firmware, réglages)</button>` : ""}
+      <button class="btn petit ${e.installe ? "" : "prim"}" data-e="eden-choisir">${ic.dossier}${e.installe ? "Changer le dossier d'Eden" : "Indiquer le dossier d'Eden"}</button>
+      ${e.installe ? `<button class="btn petit" data-e="voir" data-id="eden">${ic.dossier}Ouvrir le dossier</button>` : ""}
+      <a class="lienweb outil" style="all:unset;cursor:pointer;margin-left:auto;color:#7fd8ff;font-size:13px;font-weight:600" href="${esc(e.page || "")}" target="_blank" rel="noopener">Page officielle</a></div></div>`;
+}
+function dessinerEmus(recharger) {
+  const faire = (r) => {
+    if (r && r.ok !== false) { etat = r; majCote(); }
+    $("chkMajAuto").checked = etat.majAuto !== false;
+    $("selShadCanal").value = etat.shadCanal || "stable"; aideCanal();
+    const compos = etat.composants || [];
+    let occupe = false;
+    $("listeEmus2").innerHTML = (etat.emulateurs || []).map((e) => {
+      if (e.manuel) return carteEden(e);
+      const cs = compos.filter((c) => c.emulateur === e.id);
+      const enc = cs.some((c) => /^(téléchargement|installation|vérification)/.test(c.etat || ""));
+      occupe = occupe || enc;
+      const aMettre = cs.some((c) => !c.installe || (c.derniere && !c.aJour));
+      const err = cs.find((c) => (c.etat || "").startsWith("erreur"));
+      const puce = enc ? '<span class="puce encours">En cours…</span>' : err ? '<span class="puce ko">Erreur</span>' :
+        !e.installe ? '<span class="puce non">Non installé</span>' : aMettre ? '<span class="puce encours">Mise à jour disponible</span>' : '<span class="puce oui">À jour</span>';
+      const NC = {stable: "Stable", nightly: "Nightly", perso: "Personnalisée"};
+      const canal = e.id === "shadps4" ? ` · canal <b>${NC[e.canal] || "Stable"}</b>${e.canalInstalle && e.canalInstalle !== e.canal ? ` (installée : ${NC[e.canalInstalle]})` : ""}` : "";
+      return `<div class="carte pad"><div class="outil" style="padding:0"><div class="tete"><div><h3>${esc(e.nom)}</h3><p>Émulateur ${esc(e.console)}${canal}${e.enMarche ? " · ouvert en ce moment" : ""}</p></div>${puce}</div></div>
+        <div style="margin-top:14px">${cs.map((c) => {
+          const et = c.etat || "", prog = /^(téléchargement|installation)/.test(et);
+          return `<div class="compo"><div><b>${esc(c.nom)}</b><br><small>${esc(c.role)}</small></div>
+            <div style="text-align:right">${c.installe ? (c.derniere && !c.aJour ? '<span class="puce encours mini">Nouvelle version</span>' : c.derniere ? '<span class="puce oui mini">À jour</span>' : "") : e.installe ? '<span class="puce non mini">Version inconnue</span>' : '<span class="puce non mini">Absent</span>'}</div>
+            <div class="vers"><span>Installée : <strong class="mono">${esc(c.version || (c.installe ? "inconnue" : "—"))}</strong></span><span>Dernière : <strong class="mono">${esc(c.derniere || "—")}</strong>${c.derniereDate ? " · " + new Date(c.derniereDate * 1000).toLocaleDateString("fr-FR", {day: "numeric", month: "long"}) : ""}</span>
+              ${et && !prog ? `<span style="color:${et.startsWith("erreur") ? "var(--ko)" : "var(--warn)"}">${esc(et.replace(/^erreur : /, "Erreur : ").replace(/^attente : /, "En attente : "))}</span>` : ""}
+              ${prog ? `<span style="color:#a8e8ff">${et === "installation" ? "Installation…" : "Téléchargement " + Math.round((c.progres || 0) * 100) + " %"}</span>` : ""}</div>
+            ${prog ? `<div class="barre-fine"><i style="width:${Math.round((et === "installation" ? 1 : c.progres || 0) * 100)}%"></i></div>` : ""}</div>`;
+        }).join("")}</div>
+        ${e.id === "rpcs3" && e.installe ? `<div class="compo"><div><b>Firmware PS3</b><br><small>Système de la console, obligatoire pour jouer. Pris sur le serveur officiel de Sony.</small></div>
+            <div style="text-align:right">${e.firmware ? '<span class="puce oui mini">Installé</span>' : '<span class="puce ko mini">Absent</span>'}</div>
+            <div class="vers"><span>Installé : <strong class="mono">${esc(e.firmware || "—")}</strong></span>${fw.etat && fw.etat !== "fini" ? `<span style="color:${fw.etat.startsWith("erreur") ? "var(--ko)" : "#a8e8ff"}">${esc(fw.etat === "téléchargement" ? "Téléchargement " + Math.round((fw.progres || 0) * 100) + " %" : fw.etat === "installation" ? "Installation…" : fw.etat.replace(/^erreur : /, "Erreur : "))}</span>` : ""}</div></div>` : ""}
+        <div class="rangee" style="margin-top:14px">
+          ${e.id === "rpcs3" && e.installe && !e.firmware ? `<button class="btn petit prim" data-e="firmware" data-id="rpcs3" ${/^(téléchargement|installation)$/.test(fw.etat || "") ? "disabled" : ""}>${ic.dl}Installer le firmware</button>` : ""}
+          <button class="btn petit ${aMettre ? "prim" : ""}" data-e="maj" data-id="${e.id}" ${enc ? "disabled" : ""}>${ic.dl}${!e.installe ? "Installer" : aMettre ? "Mettre à jour" : "Réinstaller la dernière version"}</button>
+          ${e.installe ? `<button class="btn petit" data-e="voir" data-id="${e.id}">${ic.dossier}Ouvrir le dossier</button>` : ""}
+          <a class="lienweb outil" style="all:unset;cursor:pointer;margin-left:auto;color:#7fd8ff;font-size:13px;font-weight:600" href="https://github.com/${esc((cs[0] || {}).depot || "")}/releases" target="_blank" rel="noopener">Page officielle</a></div></div>`;
+    }).join("");
+    $("listeEmus2").querySelectorAll("[data-e]").forEach((b) => b.onclick = async () => {
+      if (b.dataset.e === "voir") return api("outils/ouvrir", {ID: b.dataset.id});
+      if (b.dataset.e === "eden-ouvrir") { const r = await api("eden/ouvrir", {Quoi: b.dataset.quoi}); if (!r.ok) toast(r.erreur || "Ouverture impossible", true); return; }
+      if (b.dataset.e === "eden-lancer") { const r = await api("lancer", {Emulateur: "eden", Lanceur: true}); if (r && r.ok === false) toast(r.erreur || "Ouverture impossible", true); return; }
+      if (b.dataset.e === "eden-choisir") {
+        const c = await api("choisir-dossier", {Depart: emu("eden").dossier || "", Titre: "Choisis le dossier d'Eden (celui qui contient eden.exe)"});
+        if (!c.ok || !c.chemin) return;
+        const r = await api("eden/dossier", {Chemin: c.chemin});
+        if (!r.ok) return toast(r.erreur || "Dossier refusé", true);
+        toast("Dossier d'Eden enregistré"); return dessinerEmus(true);
+      }
+      if (b.dataset.e === "firmware") {
+        b.disabled = true;
+        const r = await api("rpcs3/firmware", {});
+        if (!r.ok) { b.disabled = false; return toast(r.erreur || "Installation impossible", true); }
+        toast("Téléchargement du firmware officiel de Sony…"); suivreFirmware(); return;
+      }
+      b.disabled = true;
+      const r = await api("emu/maj", {Emulateur: b.dataset.id});
+      if (!r.ok) { b.disabled = false; return toast(r.erreur || "Mise à jour impossible", true); }
+      toast("Mise à jour de " + nomEmu(b.dataset.id) + " lancée");
+      suivreEmus();
+    });
+    if (occupe) suivreEmus();
+  };
+  if (recharger) api("etat").then(faire); else faire();
+}
+function suivreEmus() {
+  if (suiviEmu) return;
+  suiviEmu = setInterval(async () => {
+    const r = await api("etat"); if (r.ok === false) return;
+    const avant = (etat.composants || []).map((c) => c.etat).join("|");
+    etat = r;
+    const enc = (r.composants || []).some((c) => /^(téléchargement|installation|vérification)/.test(c.etat || ""));
+    if (page === "emus") dessinerEmus(false); else majCote();
+    if (!enc) {
+      clearInterval(suiviEmu); suiviEmu = null;
+      const err = (r.composants || []).find((c) => (c.etat || "").startsWith("erreur"));
+      if (err) toast(err.nom + " : " + err.etat.replace(/^erreur : /, ""), true); else if (avant.includes("installation") || avant.includes("téléchargement")) toast("Émulateur à jour");
+    }
+  }, 1000);
+}
+$("btnVerifEmu").onclick = async () => {
+  $("btnVerifEmu").disabled = true;
+  const r = await api("emu/verifier", {});
+  $("btnVerifEmu").disabled = false;
+  if (r.erreur) toast(r.erreur, true); else toast("Versions vérifiées");
+  dessinerEmus(true);
+};
+$("chkMajAuto").onchange = () => api("emu/options", {MajAuto: $("chkMajAuto").checked}).then(() => toast($("chkMajAuto").checked ? "Mises à jour automatiques activées" : "Mises à jour automatiques désactivées"));
+const AIDES_CANAL = {
+  stable: "Dernière version officielle de shadPS4. La plus sûre.",
+  nightly: "Compilée chaque jour par l'équipe de shadPS4 : corrige plus vite, mais peut casser un jeu qui marchait. Change tous les jours.",
+  perso: "Version corrigée publiée sur le serveur de BillyPKG (copie vérifiée par son empreinte). Si rien n'est publié, shadPS4 reste tel quel.",
+};
+function aideCanal() { $("aideShadCanal").textContent = AIDES_CANAL[$("selShadCanal").value] + " L'installation se fait comme une mise à jour : jamais pendant une partie, réglages et sauvegardes gardés."; }
+$("selShadCanal").onchange = async () => {
+  aideCanal();
+  const r = await api("emu/options", {ShadCanal: $("selShadCanal").value});
+  if (!r.ok) return toast(r.erreur || "Choix refusé", true);
+  toast("shadPS4 : canal " + $("selShadCanal").selectedOptions[0].textContent.split(" (")[0].split(" —")[0] + " choisi. « Mettre à jour » installe cette version.");
+  setTimeout(() => dessinerEmus(true), 1800);
+};
+
+// ================= 1.1 : journal en direct =================
+const journal = {id: "", suivant: 1, lignes: [], timer: null, fini: false, titleId: "", fichier: "", ancien: ""};
+function ouvrirJournal(id) {
+  clearInterval(journal.timer);
+  Object.assign(journal, {id: id || "", suivant: 1, lignes: [], fini: false, titleId: "", fichier: "", ancien: ""});
+  $("jLignes").innerHTML = '<span class="vide">En attente des premières lignes de l\'émulateur…</span>';
+  $("jDiag").classList.add("cache");
+  $("jAnciens").classList.add("cache");
+  $("tiroir").classList.add("ouvert");
+  lireJournal();
+  journal.timer = setInterval(lireJournal, 500);
+}
+function fermerJournal() { $("tiroir").classList.remove("ouvert"); clearInterval(journal.timer); journal.timer = null; }
+$("jFermer").onclick = fermerJournal;
+$("tiroir").onclick = (e) => { if (e.target.id === "tiroir") fermerJournal(); };
+let lectureEnCours = false;
+async function lireJournal() {
+  if (lectureEnCours || journal.ancien) return;
+  lectureEnCours = true;
+  const r = await api("partie/direct?id=" + encodeURIComponent(journal.id) + "&depuis=" + journal.suivant);
+  lectureEnCours = false;
+  if (!r.ok) return;
+  if (r.aucune) { $("jLignes").innerHTML = '<span class="vide">Aucune partie à afficher.</span>'; clearInterval(journal.timer); return; }
+  if (!journal.id) journal.id = r.id;
+  if (r.id !== journal.id) return;
+  const premier = !journal.titleId;
+  journal.titleId = r.titleId || "-"; journal.fichier = r.fichier || "";
+  $("jTitre").textContent = "Journal · " + (r.titre || "partie");
+  $("jSous").textContent = nomEmu(r.emulateur) + (r.titleId ? " · " + r.titleId : "") + " · lancé " + quand(r.debut).toLowerCase() + (r.fin > r.debut ? " · " + duree(r.fin - r.debut) : "") +
+    (r.etat === "en_cours" ? (r.emulateur === "rpcs3" ? " · FPS en haut à gauche du jeu" : r.emulateur === "eden" ? " · FPS dans la barre du bas d'Eden (hors plein écran)" : " · FPS dans le jeu : touche " + (r.emulateur === "kyty" ? "F2" : "F10")) : "");
+  const lib = {en_cours: ["Jeu en cours", "encours"], plante: ["A planté · code " + (r.code || "?"), "ko"], ferme: ["Fermé · code " + (r.code || "0"), "ok"], arrete: ["Arrêté par toi", "neutre"]}[r.etat] || [r.etat, "neutre"];
+  $("jEtat").textContent = lib[0]; $("jEtat").className = "etatj " + lib[1];
+  if (r.coupe) ajouterLignes([{n: 0, t: "… (début trop ancien : seules les 20 000 dernières lignes sont gardées à l'écran, tout est dans le fichier)", niv: "warn"}]);
+  if ((r.lignes || []).length) ajouterLignes(r.lignes);
+  journal.suivant = r.suivant || journal.suivant;
+  if (r.etat !== "en_cours" && !journal.fini) {
+    if ((r.lignes || []).length >= 3000) return; // encore des lignes à lire
+    journal.fini = true; clearInterval(journal.timer);
+    montrerDiagJournal(r);
+    chargerAnciens();
+  } else if (premier) chargerAnciens();
+}
+function montrerDiagJournal(r) {
+  const d = r.diagnostic;
+  if (!d || r.etat === "en_cours" || (!d.grave && r.etat !== "plante")) { $("jDiag").classList.add("cache"); return; }
+  $("jDiag").innerHTML = `<div class="bandeau ko">${ic.attention}<div><b>${esc(d.titre || "Le jeu a planté")}</b>${esc(d.explication || "")}
+    ${(d.conseils || []).length ? `<ul>${d.conseils.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+    <div class="rangee" style="margin-top:10px"><button class="btn petit" id="jRapport">Copier le rapport</button>${r.titleId ? `<button class="btn petit" id="jRegl">Changer les réglages du jeu</button>` : ""}</div></div></div>`;
+  $("jDiag").classList.remove("cache");
+  if ($("jAuto").checked) requestAnimationFrame(() => { $("jLignes").scrollTop = $("jLignes").scrollHeight; });
+  $("jRapport").onclick = async () => { const x = await api("partie/rapport?id=" + encodeURIComponent(r.id)); x.ok ? copier(x.texte, "Rapport copié : colle-le dans ton message d’aide (forum, issue GitHub…)") : toast(x.erreur, true); };
+  const g = $("jRegl"); if (g) g.onclick = () => { fermerJournal(); reglageVoulu = r.titleId; allerA("reglages"); };
+}
+function classeLigne(l) { return l.niv || (/^== /.test(l.t) ? "bp" : ""); }
+function ajouterLignes(ls) {
+  const box = $("jLignes");
+  if (!journal.lignes.length) box.innerHTML = "";
+  const enBas = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  journal.lignes.push(...ls);
+  if (journal.lignes.length > 20000) { journal.lignes = journal.lignes.slice(-20000); return redessinerJournal(); }
+  const filtre = $("jFiltre").checked, frag = document.createDocumentFragment();
+  for (const l of ls) {
+    if (filtre && !l.niv) continue;
+    const div = document.createElement("div");
+    const c = classeLigne(l); if (c) div.className = c;
+    div.innerHTML = `<i>${l.n || ""}</i>`; div.appendChild(document.createTextNode(l.t || " "));
+    frag.appendChild(div);
+  }
+  box.appendChild(frag);
+  while (box.childElementCount > 20000) box.firstElementChild.remove();
+  majCompteJournal();
+  if ($("jAuto").checked || enBas) box.scrollTop = box.scrollHeight;
+}
+function redessinerJournal() {
+  const box = $("jLignes"), filtre = $("jFiltre").checked;
+  const ls = filtre ? journal.lignes.filter((l) => l.niv) : journal.lignes;
+  box.innerHTML = ls.length ? ls.map((l) => { const c = classeLigne(l); return `<div${c ? ` class="${c}"` : ""}><i>${l.n || ""}</i>${esc(l.t || " ")}</div>`; }).join("") :
+    `<span class="vide">${filtre ? "Aucune erreur ni avertissement pour l'instant." : "Journal vide."}</span>`;
+  majCompteJournal();
+  if ($("jAuto").checked) box.scrollTop = box.scrollHeight;
+}
+function majCompteJournal() {
+  const k = journal.lignes.filter((l) => l.niv === "ko").length, w = journal.lignes.filter((l) => l.niv === "warn").length;
+  $("jCompte").innerHTML = `${journal.lignes.length.toLocaleString("fr-FR")} lignes · <b class="k">${k} erreur${k > 1 ? "s" : ""}</b> · <b class="w">${w} avert.</b>`;
+}
+$("jFiltre").onchange = redessinerJournal;
+$("jAuto").onchange = () => { if ($("jAuto").checked) $("jLignes").scrollTop = $("jLignes").scrollHeight; };
+const texteJournal = () => journal.lignes.map((l) => l.t).join("\n");
+$("jCopier").onclick = () => copier(texteJournal(), "Journal copié");
+$("jEnreg").onclick = () => {
+  const nom = (journal.ancien || journal.fichier || "journal-billypkg.log").replace(/[\\/]/g, "_");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([texteJournal()], {type: "text/plain;charset=utf-8"}));
+  a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Journal enregistré dans Téléchargements : " + nom);
+};
+$("jDossier").onclick = () => api("journaux/ouvrir", {});
+async function chargerAnciens() {
+  if (!journal.titleId || journal.titleId === "-") return;
+  const r = await api("journaux?titleId=" + encodeURIComponent(journal.titleId));
+  const l = r.ok ? r.journaux || [] : [];
+  if (l.length < 2) { $("jAnciens").classList.add("cache"); return; }
+  $("jAnciens").innerHTML = l.map((j) => `<option value="${esc(j.fichier === journal.fichier ? "" : j.fichier)}">${j.fichier === journal.fichier ? "Cette partie" : "Partie du " + quand(j.date).replace(/^./, (c) => c.toLowerCase())} · ${taille(j.taille)}</option>`).join("");
+  $("jAnciens").value = journal.ancien;
+  $("jAnciens").classList.remove("cache");
+}
+$("jAnciens").onchange = async () => {
+  const f = $("jAnciens").value;
+  journal.ancien = f;
+  if (!f) { const id = journal.id; ouvrirJournal(id); return; }
+  clearInterval(journal.timer);
+  const r = await api("journal/lire?fichier=" + encodeURIComponent(f));
+  if (!r.ok) return toast(r.erreur, true);
+  journal.lignes = r.lignes || [];
+  $("jDiag").classList.add("cache");
+  $("jEtat").textContent = "Ancienne partie"; $("jEtat").className = "etatj neutre";
+  redessinerJournal();
+};
+
+let profondeur = 0;
+const avecFichiers = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+window.addEventListener("dragenter", (e) => { e.preventDefault(); if (enCoursUI || !avecFichiers(e)) return; profondeur++; document.body.classList.add("survol"); });
+window.addEventListener("dragleave", (e) => { e.preventDefault(); if (--profondeur <= 0) { profondeur = 0; document.body.classList.remove("survol"); } });
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", async (e) => {
+  e.preventDefault(); profondeur = 0; document.body.classList.remove("survol");
+  if (enCoursUI) return toast("Attends la fin de l'extraction en cours", true);
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!f) return;
+  const it = e.dataTransfer.items && e.dataTransfer.items[0];
+  const ent = it && it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+  if (ent && ent.isDirectory) { // dossier de jeu déjà extrait : jamais traité comme un pkg
+    toast("Recherche du dossier « " + f.name + " » sur le PC…");
+    const d = await api("retrouver", {Nom: f.name, Dossier: true});
+    if (!d.ok || !d.chemin) return toast("Je n'ai pas retrouvé ce dossier, ou il ne contient pas de jeu. Utilise « Ajouter un jeu déjà extrait ».", true);
+    if (page === "biblio") { await ajouterJeux("biblio/ajouter-jeu", d.chemin); return; }
+    return analyser(d.chemin);
+  }
+  allerA("extraire");
+  $("chargeTexte").textContent = "Recherche de « " + f.name + " » sur le PC…";
+  montrer("vueCharge");
+  const r = await api("retrouver", {Nom: f.name, Taille: f.size});
+  if (r.ok && r.chemin) return analyser(r.chemin);
+  montrer(info ? "vueFiche" : "vueVide");
+  toast("Je n'ai pas retrouvé ce fichier : utilise « Choisir un paquet »", true);
+});
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") { e.preventDefault(); choisir(); }
+  if (e.key === "Escape" && $("modale").classList.contains("ouverte")) $("modale").click();
+  else if (e.key === "Escape" && $("tiroir").classList.contains("ouvert")) fermerJournal();
+});
+
+let derniereFenetre = "";
+setInterval(() => {
+  const f = {X: window.screenX, Y: window.screenY, W: window.outerWidth, H: window.outerHeight};
+  const k = JSON.stringify(f);
+  if (k !== derniereFenetre && f.W > 600) { derniereFenetre = k; api("fenetre", f); }
+}, 2500);
+
+let horsLigne = false;
+setInterval(async () => {
+  const r = await api("battement", {});
+  if (r.ok === false) { horsLigne = true; return; }
+  if (r.version && etat.version && r.version !== etat.version) { location.reload(); return; }
+  if (horsLigne) { horsLigne = false; const e = await api("etat"); if (e.ok !== false) { etat = e; majCote(); } }
+  if (r.ok && r.attente && !enCoursUI) analyser(r.attente);
+  verifierPartie(r.partie);
+}, 4000);
+setInterval(async () => {
+  if (page === "emus" || page === "extraire" && !enCoursUI) return;
+  const r = await api("etat"); if (r.ok === false) return;
+  etat = r; majCote();
+}, 15000);
+
+(async () => {
+  const r = await api("etat");
+  if (r.ok === false) { document.querySelector(".contenu").innerHTML = '<div class="vide-etat" style="padding-top:25vh"><b>Session expirée</b>Ferme cette fenêtre et relance BillyPKG.</div>'; return; }
+  etat = r; majCote(); majCompteHisto(); majCompteJeux();
+  if (r.partie && r.partie.etat === "en_cours") suivrePartie(r.partie, true);
+  if (r.travail && r.travail.etat === "en_cours") suivre(r.travail);
+  else if (r.attente) analyser(r.attente);
+})();
+</script>
+</body>
+</html>

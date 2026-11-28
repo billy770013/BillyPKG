@@ -1,0 +1,40 @@
+name: 🐞 Bug
+description: Un jeu ne se lance pas, BillyPKG plante ou affiche quelque chose de faux
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Ne mets **aucun lien** vers des jeux, clés ou firmwares : l'issue serait fermée.
+  - type: input
+    id: version
+    attributes:
+      label: Version de BillyPKG
+      placeholder: "1.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: console
+    attributes:
+      label: Console
+      options: [PS3, PS4, PS5, Switch, Aucune / BillyPKG lui-même]
+    validations:
+      required: true
+  - type: textarea
+    id: rapport
+    attributes:
+      label: Rapport de partie
+      description: Dans le journal, clique sur « Copier le rapport » puis colle-le ici.
+      render: text
+  - type: textarea
+    id: description
+    attributes:
+      label: Que s'est-il passé ?
+      description: Ce que tu as fait, ce que tu attendais, ce qui s'est passé.
+    validations:
+      required: true
+  - type: textarea
+    id: pc
+    attributes:
+      label: Ton PC
+      placeholder: "Windows 11, Ryzen 7 5800X, RTX 3060, 16 Go"

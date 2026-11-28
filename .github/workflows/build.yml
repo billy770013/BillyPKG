@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Tests
+        run: go test ./...
+
+      - name: Ressources Windows (icône, version)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq binutils-mingw-w64-x86-64
+          x86_64-w64-mingw32-windres -i billypkg.rc -o rsrc_windows_amd64.syso -O coff
+
+      - name: Compilation de BillyPKG.exe
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: go build -trimpath -ldflags "-H windowsgui -s -w" -o BillyPKG.exe .
+
+      - name: Empreinte
+        run: sha256sum BillyPKG.exe | tee BillyPKG.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BillyPKG
+          path: |
+            BillyPKG.exe
+            BillyPKG.exe.sha256
+
+      - name: Publier la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            BillyPKG.exe
+            BillyPKG.exe.sha256
+          generate_release_notes: true

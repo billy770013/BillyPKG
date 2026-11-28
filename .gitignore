@@ -1,0 +1,15 @@
+# binaires et ressources générées
+*.exe
+*.syso
+/billypkg
+/dist/
+# démo / essais
+/cfg/
+*.log
+# éditeurs / systèmes
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# fichiers privés de compilation
+BUILD_PRIVE.md
