@@ -36,6 +36,7 @@
 - **Une vraie bibliothèque** : tous tes jeux au même endroit, avec jaquette, identifiant et version, et un bouton **Jouer** qui lance le bon émulateur.
 - **Les émulateurs gérés pour toi** : installés et mis à jour depuis leur **page GitHub officielle**, archives vérifiées. **Tes réglages et tes caches ne sont jamais touchés.**
 - **Quand un jeu plante, tu sais pourquoi** : le journal de l'émulateur défile en direct, et BillyPKG explique l'erreur en français, avec quoi faire.
+- **Envoyer sur la console, sans clé USB** : un paquet part du PC vers une **PS4** ou une **PS5** débloquée par le réseau, avec l'avancement en direct.
 - **Léger et sans installation** : un seul `.exe` d'environ 9 Mo, écrit en Go. L'interface s'ouvre dans une fenêtre Edge et reste 100 % locale.
 
 > [!IMPORTANT]

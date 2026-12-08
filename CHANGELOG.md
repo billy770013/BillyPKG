@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.5 — Envoyer sur la PS5
+- **Envoyer sur la PS5** : un paquet PS5 part du PC vers une **PS5 débloquée (etaHEN)** par le réseau, sans clé USB.
+- Ça ne marche pas comme sur PS4 : l'installateur d'etaHEN (**DPI**, TCP **9090**) reçoit une adresse et **c'est la console qui télécharge le paquet elle-même**. BillyPKG publie donc le fichier sur le réseau local, sur un port libre et à une adresse contenant un jeton aléatoire : **ce seul fichier est joignable**, rien d'autre n'est exposé.
+- Avancement en direct (octets, vitesse, temps restant), annulation, et des messages qui disent quoi faire quand la console ne répond pas.
+- Sur la PS5 : etaHEN chargé, avec `DPI=1` dans `/data/etaHEN/config.ini`.
+- ⚠️ **À tester sur une vraie console.** Cette fonction suit la documentation d'etaHEN et passe des tests automatisés contre une PS5 simulée, mais elle n'a pas encore été essayée sur une PS5 débloquée réelle — l'installateur d'etaHEN est lui-même annoncé « en travaux ». Les retours sont les bienvenus.
+
+## 1.4 — Envoyer sur la PS4
+- **Envoyer sur la PS4** : un paquet PS4 part du PC vers une **PS4 débloquée** par le réseau (serveur FTP de GoldHEN, port 2121), sans clé USB. Il arrive dans `/data/pkg`.
+- Avancement en direct, annulation, vérification de la taille reçue, et des messages clairs quand le FTP est fermé ou la console introuvable.
+- Sur la PS4 : Debug Settings → Package Installer, « Package source » sur ALL.
+
 ## 1.3 — Nintendo Switch et canaux shadPS4
 - **Switch** : 4e console. Fichiers `.nsp`, `.xci`, `.nro`, `.nso` et `.nca` reconnus en lisant seulement ce qui est en clair (conteneur PFS0, en-tête `HEAD`). Les mises à jour et les DLC sont signalés comme tels.
 - Lancement dans **Eden** (`eden.exe [-f] -g <jeu>`), journal `eden_log.txt` suivi en direct, diagnostic des clés absentes ou trop anciennes, du format non reconnu et de Vulkan.

@@ -104,6 +104,10 @@ kbd{font:600 11px "Segoe UI",sans-serif;padding:1px 6px;border-radius:6px;backgr
 .grille b.mono{font-size:13px}
 .copier{all:unset;cursor:pointer;opacity:.5;flex:none;display:grid}.copier:hover{opacity:1}
 .copier svg{width:14px;height:14px}
+.ps4ip{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.ps4ip input{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:9px 12px;font:inherit;width:170px;user-select:text}
+.ps4ip input:focus{outline:none;border-color:rgba(140,160,255,.6)}
+.ps4ip .etat{color:var(--doux);font-size:13px}
 .bandeau{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;margin-top:18px;border:1px solid}
 .bandeau>svg{width:20px;height:20px;flex:none;margin-top:1px}
 .bandeau.ok{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.28);color:#c9f7e3}
@@ -390,6 +394,28 @@ select.choix:focus{border-color:#4fb8ff}
           <div class="actions"><span class="raison" id="sRaison"></span>
             <button class="btn prim grand" id="btnExtraire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M12 8v8m-3-3 3 3 3-3"/></svg>Extraire</button></div>
         </div>
+        <div class="carte pad cache" id="cartePS4">
+          <div class="etiquette">Envoyer sur la PS4</div>
+          <p style="color:var(--doux);margin:8px 0 0">Envoie ce paquet directement sur ta PS4 débloquée, par le réseau, sans clé USB. Il arrive dans <span class="mono">/data/pkg</span>.</p>
+          <div class="ps4ip"><input id="ps4Ip" placeholder="IP de la PS4 (ex. 192.168.1.79)" autocomplete="off" inputmode="decimal">
+            <button class="btn" id="btnPs4Tester">Tester</button><span class="etat" id="ps4Etat"></span></div>
+          <div class="place cache" id="ps4Progres"><div class="legende"><span id="ps4Fait"></span><span id="ps4Reste"></span></div><div class="barre"><i id="ps4Barre"></i></div></div>
+          <div id="ps4Bandeau"></div>
+          <div class="actions"><span class="raison" id="ps4Raison"></span>
+            <button class="btn cache" id="btnPs4Annuler">Annuler</button>
+            <button class="btn prim grand" id="btnPs4Envoyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Envoyer sur la PS4</button></div>
+        </div>
+        <div class="carte pad cache" id="cartePS5">
+          <div class="etiquette">Envoyer sur la PS5</div>
+          <p style="color:var(--doux);margin:8px 0 0">Envoie ce paquet directement sur ta PS5 débloquée, par le réseau, sans clé USB. Sur PS5 ça marche autrement que sur PS4 : BillyPKG publie le paquet sur ton réseau et c'est la console qui le télécharge et l'installe elle-même. Il faut qu'etaHEN soit chargé, avec <span class="mono">DPI=1</span> dans <span class="mono">/data/etaHEN/config.ini</span>.</p>
+          <div class="ps4ip"><input id="ps5Ip" placeholder="IP de la PS5 (ex. 192.168.1.80)" autocomplete="off" inputmode="decimal">
+            <button class="btn" id="btnPs5Tester">Tester</button><span class="etat" id="ps5Etat"></span></div>
+          <div class="place cache" id="ps5Progres"><div class="legende"><span id="ps5Fait"></span><span id="ps5Reste"></span></div><div class="barre"><i id="ps5Barre"></i></div></div>
+          <div id="ps5Bandeau"></div>
+          <div class="actions"><span class="raison" id="ps5Raison"></span>
+            <button class="btn cache" id="btnPs5Annuler">Annuler</button>
+            <button class="btn prim grand" id="btnPs5Envoyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Envoyer sur la PS5</button></div>
+        </div>
         <div class="carte pad cache" id="carteInstall">
           <div class="etiquette">Installer dans RPCS3</div>
           <p style="color:var(--doux);margin:8px 0 0" id="iTexte"></p>
@@ -494,7 +520,6 @@ select.choix:focus{border-color:#4fb8ff}
       <div class="carte pad" style="margin-top:24px">
         <div class="etiquette">Usage légal</div>
         <p style="color:var(--doux);margin:10px 0 0">Utilise BillyPKG avec <b>tes propres sauvegardes</b> de jeux, et avec les clés, firmwares et licences de <b>tes propres consoles</b>. BillyPKG ne fournit, ne télécharge et ne déchiffre aucun jeu, aucune clé ni aucune licence. Seul le firmware PS3 peut être récupéré, à ta demande, directement sur le serveur officiel de Sony (comme le conseille RPCS3).</p>
-        <p style="color:var(--doux);margin:10px 0 0">PlayStation, PS3, PS4 et PS5 sont des marques de Sony Interactive Entertainment ; Nintendo Switch est une marque de Nintendo. BillyPKG est un projet indépendant, non affilié à ces sociétés ni aux émulateurs qu'il pilote.</p>
       </div>
     </section>
   </main>
@@ -757,6 +782,10 @@ function afficherFiche() {
   $("fBandeau").innerHTML = ban;
   const peutExtraire = i.extractible && !i.estDossier;
   $("carteInstall").classList.toggle("cache", !pkg3 || !i.installable);
+  $("cartePS4").classList.toggle("cache", !(i.type === "PS4" && !i.estDossier));
+  if (i.type === "PS4" && !i.estDossier) ps4Ouvrir();
+  $("cartePS5").classList.toggle("cache", !(i.type === "PS5" && !i.estDossier));
+  if (i.type === "PS5" && !i.estDossier) ps5Ouvrir();
   if (pkg3 && i.installable) majInstall();
   $("carteSortie").classList.toggle("cache", !peutExtraire);
   $("optRapide").classList.toggle("cache", i.type !== "PS5");
@@ -784,6 +813,127 @@ function majSortie() {
   $("btnExtraire").disabled = !info.extractible || trop;
 }
 $("chkRapide").onchange = majSortie;
+// ---------- 1.4 : envoyer sur la PS4 (FTP de GoldHEN) ----------
+let ps4Suivi = null, ps4Port = 2121;
+async function ps4Ouvrir() {
+  const r = await api("ps4/reglage");
+  if (r.ok && r.port) ps4Port = r.port;
+  if (r.ok && r.ip && !$("ps4Ip").value) $("ps4Ip").value = r.ip;
+  $("ps4Bandeau").innerHTML = ""; $("ps4Etat").textContent = "";
+  ps4Majour(await api("ps4/etat"));
+}
+async function ps4SauverIp() {
+  const r = await api("ps4/reglage", {IP: $("ps4Ip").value.trim(), Port: ps4Port});
+  if (!r.ok) { $("ps4Etat").textContent = r.erreur || "Adresse invalide."; return false; }
+  return true;
+}
+$("btnPs4Tester").onclick = async () => {
+  if (!await ps4SauverIp()) return;
+  $("ps4Etat").textContent = "Connexion…";
+  const r = await api("ps4/tester", {});
+  $("ps4Etat").innerHTML = r.ok ? `<span style="color:var(--ok,#3ddc97)">PS4 trouvée ✓</span>` : esc(r.erreur || "PS4 introuvable.");
+};
+$("btnPs4Envoyer").onclick = async () => {
+  if (!info || !await ps4SauverIp()) return;
+  $("ps4Bandeau").innerHTML = "";
+  const r = await api("ps4/envoyer", {Chemin: info.chemin});
+  if (!r.ok) { $("ps4Bandeau").innerHTML = `<div class="bandeau ko">${ic.attention}<div><b>Envoi impossible</b>${esc(r.erreur || "")}</div></div>`; return; }
+  ps4Suivre();
+};
+$("btnPs4Annuler").onclick = () => api("ps4/annuler", {});
+function ps4Suivre() {
+  clearInterval(ps4Suivi);
+  ps4Suivi = setInterval(async () => {
+    const e = await api("ps4/etat");
+    ps4Majour(e);
+    if (!e.ok || !e.enCours) { clearInterval(ps4Suivi); ps4Suivi = null; }
+  }, 700);
+}
+function ps4Majour(e) {
+  if (!e || !e.ok) return;
+  const enCours = !!e.enCours;
+  $("ps4Progres").classList.toggle("cache", !enCours && !e.fini);
+  $("btnPs4Annuler").classList.toggle("cache", !enCours);
+  $("btnPs4Envoyer").disabled = enCours;
+  $("btnPs4Tester").disabled = enCours;
+  if (e.total > 0) {
+    const pct = Math.min(100, e.envoye / e.total * 100);
+    $("ps4Barre").style.width = (e.fini ? 100 : pct) + "%";
+    $("ps4Fait").textContent = (e.fini ? taille(e.total) : taille(e.envoye) + " sur " + taille(e.total)) + (enCours ? " · " + Math.floor(pct) + " %" : "");
+    let reste = "";
+    if (enCours && e.vitesse > 0) {
+      const s = Math.max(0, (e.total - e.envoye) / e.vitesse);
+      reste = taille(e.vitesse) + "/s · encore " + (s >= 3600 ? Math.floor(s / 3600) + " h " + Math.round(s % 3600 / 60) + " min" : s >= 60 ? Math.round(s / 60) + " min" : Math.ceil(s) + " s");
+    }
+    $("ps4Reste").textContent = reste;
+  }
+  if (enCours) { if (!ps4Suivi) ps4Suivre(); return; }
+  if (e.fini) $("ps4Bandeau").innerHTML = `<div class="bandeau ok">${ic.ok}<div><b>Envoyé !</b>Sur la PS4 : Réglages → Debug Settings → Package Installer, avec Package source sur ALL. Le jeu s'appelle « ${esc(e.fichier)} ».</div></div>`;
+  else if (e.erreur) $("ps4Bandeau").innerHTML = `<div class="bandeau ${e.erreur === "Envoi annulé." ? "warn" : "ko"}">${ic.attention}<div><b>${e.erreur === "Envoi annulé." ? "Envoi annulé" : "L'envoi a échoué"}</b>${e.erreur === "Envoi annulé." ? "Le fichier incomplet reste sur la PS4 : il sera remplacé au prochain envoi." : esc(e.erreur)}</div></div>`;
+}
+
+// ---------- 1.5 : envoyer sur la PS5 (installateur DPI d'etaHEN) ----------
+let ps5Suivi = null, ps5Port = 9090;
+async function ps5Ouvrir() {
+  const r = await api("ps5/reglage");
+  if (r.ok && r.port) ps5Port = r.port;
+  if (r.ok && r.ip && !$("ps5Ip").value) $("ps5Ip").value = r.ip;
+  $("ps5Bandeau").innerHTML = ""; $("ps5Etat").textContent = "";
+  ps5Majour(await api("ps5/etat"));
+}
+async function ps5SauverIp() {
+  const r = await api("ps5/reglage", {IP: $("ps5Ip").value.trim(), Port: ps5Port});
+  if (!r.ok) { $("ps5Etat").textContent = r.erreur || "Adresse invalide."; return false; }
+  return true;
+}
+$("btnPs5Tester").onclick = async () => {
+  if (!await ps5SauverIp()) return;
+  $("ps5Etat").textContent = "Connexion…";
+  const r = await api("ps5/tester", {});
+  $("ps5Etat").innerHTML = r.ok ? `<span style="color:var(--ok,#3ddc97)">PS5 trouvée ✓</span><span style="color:var(--pale)"> · ce PC est en ${esc(r.ipPC || "")}</span>` : esc(r.erreur || "PS5 introuvable.");
+};
+$("btnPs5Envoyer").onclick = async () => {
+  if (!info || !await ps5SauverIp()) return;
+  $("ps5Bandeau").innerHTML = "";
+  const r = await api("ps5/envoyer", {Chemin: info.chemin});
+  if (!r.ok) { $("ps5Bandeau").innerHTML = `<div class="bandeau ko">${ic.attention}<div><b>Envoi impossible</b>${esc(r.erreur || "")}</div></div>`; return; }
+  ps5Suivre();
+};
+$("btnPs5Annuler").onclick = () => api("ps5/annuler", {});
+function ps5Suivre() {
+  clearInterval(ps5Suivi);
+  ps5Suivi = setInterval(async () => {
+    const e = await api("ps5/etat");
+    ps5Majour(e);
+    if (!e.ok || !e.enCours) { clearInterval(ps5Suivi); ps5Suivi = null; }
+  }, 700);
+}
+function ps5Majour(e) {
+  if (!e || !e.ok) return;
+  const enCours = !!e.enCours;
+  $("ps5Progres").classList.toggle("cache", !enCours && !e.fini);
+  $("btnPs5Annuler").classList.toggle("cache", !enCours);
+  $("btnPs5Envoyer").disabled = enCours;
+  $("btnPs5Tester").disabled = enCours;
+  if (e.total > 0) {
+    const pct = Math.min(100, e.envoye / e.total * 100);
+    $("ps5Barre").style.width = (e.fini ? 100 : pct) + "%";
+    $("ps5Fait").textContent = (e.fini ? taille(e.total) : taille(e.envoye) + " sur " + taille(e.total)) + (enCours ? " · " + Math.floor(pct) + " %" : "");
+    let reste = "";
+    if (enCours && e.vitesse > 0) {
+      const s = Math.max(0, (e.total - e.envoye) / e.vitesse);
+      reste = taille(e.vitesse) + "/s · encore " + (s >= 3600 ? Math.floor(s / 3600) + " h " + Math.round(s % 3600 / 60) + " min" : s >= 60 ? Math.round(s / 60) + " min" : Math.ceil(s) + " s");
+    }
+    $("ps5Reste").textContent = reste;
+  } else if (enCours) {
+    $("ps5Fait").textContent = "En attente de la console…";
+    $("ps5Reste").textContent = "";
+  }
+  if (enCours) { if (!ps5Suivi) ps5Suivre(); return; }
+  if (e.fini) $("ps5Bandeau").innerHTML = `<div class="bandeau ok">${ic.ok}<div><b>Envoyé !</b>La PS5 a tout reçu et finit l'installation toute seule. Regarde l'avancement sur l'écran d'accueil de la console. Le jeu s'appelle « ${esc(e.fichier)} ».</div></div>`;
+  else if (e.erreur) $("ps5Bandeau").innerHTML = `<div class="bandeau ${e.erreur === "Envoi annulé." ? "warn" : "ko"}">${ic.attention}<div><b>${e.erreur === "Envoi annulé." ? "Envoi annulé" : "L'envoi a échoué"}</b>${e.erreur === "Envoi annulé." ? "La PS5 n'a reçu qu'une partie du paquet : relance l'envoi depuis le début." : esc(e.erreur)}</div></div>`;
+}
+
 function majInstall() {
   const e = emu("rpcs3");
   let raison = "";
@@ -1161,7 +1311,7 @@ async function chargerParties() {
   }).join("");
   $("listeParties").querySelectorAll("[data-p]").forEach((b) => b.onclick = async () => {
     const k = b.dataset.p;
-    if (k === "rapport") { const r = await api("partie/rapport?id=" + encodeURIComponent(b.dataset.id)); r.ok ? copier(r.texte, "Rapport copié : colle-le dans ton message d’aide (forum, issue GitHub…)") : toast(r.erreur, true); }
+    if (k === "rapport") { const r = await api("partie/rapport?id=" + encodeURIComponent(b.dataset.id)); r.ok ? copier(r.texte, "Rapport copié : colle-le à Claude") : toast(r.erreur, true); }
     if (k === "voirj") ouvrirJournal(b.dataset.id);
     if (k === "regl") { reglageVoulu = b.dataset.id; allerA("reglages"); }
     if (k === "rejouer") { const r = await api("jouer", {Dossier: b.dataset.d, Emulateur: b.dataset.emu}); if (!r.ok) return toast(r.erreur, true); toast("Lancement du jeu…"); suivrePartie(r.partie); }
@@ -1277,7 +1427,7 @@ function suivreFirmware() {
     if (page === "emus") dessinerEmus(false);
   }, 1000);
 }
-// Eden (Switch) : installé à la main par l'utilisateur. Pas de mise à jour automatique, pas de clés ni de firmware fournis.
+// Eden (Switch) : installé à la main par Billy. Pas de mise à jour automatique, pas de clés ni de firmware fournis.
 function carteEden(e) {
   const prete = e.installe && e.cles;
   const puce = !e.installe ? '<span class="puce non">Non trouvé</span>' : !e.cles ? '<span class="puce ko">Clés manquantes</span>' : !e.firmwareOk ? '<span class="puce encours">Firmware manquant</span>' : '<span class="puce oui">Prêt</span>';
@@ -1449,10 +1599,10 @@ function montrerDiagJournal(r) {
   if (!d || r.etat === "en_cours" || (!d.grave && r.etat !== "plante")) { $("jDiag").classList.add("cache"); return; }
   $("jDiag").innerHTML = `<div class="bandeau ko">${ic.attention}<div><b>${esc(d.titre || "Le jeu a planté")}</b>${esc(d.explication || "")}
     ${(d.conseils || []).length ? `<ul>${d.conseils.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
-    <div class="rangee" style="margin-top:10px"><button class="btn petit" id="jRapport">Copier le rapport</button>${r.titleId ? `<button class="btn petit" id="jRegl">Changer les réglages du jeu</button>` : ""}</div></div></div>`;
+    <div class="rangee" style="margin-top:10px"><button class="btn petit" id="jRapport">Copier le rapport pour Claude</button>${r.titleId ? `<button class="btn petit" id="jRegl">Changer les réglages du jeu</button>` : ""}</div></div></div>`;
   $("jDiag").classList.remove("cache");
   if ($("jAuto").checked) requestAnimationFrame(() => { $("jLignes").scrollTop = $("jLignes").scrollHeight; });
-  $("jRapport").onclick = async () => { const x = await api("partie/rapport?id=" + encodeURIComponent(r.id)); x.ok ? copier(x.texte, "Rapport copié : colle-le dans ton message d’aide (forum, issue GitHub…)") : toast(x.erreur, true); };
+  $("jRapport").onclick = async () => { const x = await api("partie/rapport?id=" + encodeURIComponent(r.id)); x.ok ? copier(x.texte, "Rapport copié : colle-le à Claude") : toast(x.erreur, true); };
   const g = $("jRegl"); if (g) g.onclick = () => { fermerJournal(); reglageVoulu = r.titleId; allerA("reglages"); };
 }
 function classeLigne(l) { return l.niv || (/^== /.test(l.t) ? "bp" : ""); }

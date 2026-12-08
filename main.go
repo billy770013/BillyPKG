@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	version = "1.3"
+	version = "1.5"
 	port    = 47931
 )
 
@@ -88,6 +88,14 @@ type Config struct {
 
 	// 1.3 : Switch (Eden)
 	EdenDossier string `json:"edenDossier"` // dossier d'Eden choisi par l'utilisateur ("" = recherche automatique)
+
+	// 1.4 : envoi sur une PS4 débloquée (FTP de GoldHEN)
+	PS4IP   string `json:"ps4IP"`
+	PS4Port int    `json:"ps4Port"` // 0 = 2121
+
+	// 1.5 : envoi sur une PS5 débloquée (installateur DPI d'etaHEN)
+	PS5IP   string `json:"ps5IP"`
+	PS5Port int    `json:"ps5Port"` // 0 = 9090
 }
 
 func cheminConfig() string { return filepath.Join(dossierAppli(), "config.json") }
@@ -566,6 +574,8 @@ func serveur(ln net.Listener) {
 	}))
 
 	routes11(mux)
+	routesPS4(mux)
+	routesPS5(mux)
 	http.Serve(ln, mux)
 }
 
