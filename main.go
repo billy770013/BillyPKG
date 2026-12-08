@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	version = "1.5"
+	version = "1.6"
 	port    = 47931
 )
 

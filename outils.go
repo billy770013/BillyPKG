@@ -40,13 +40,6 @@ var (
 			sha256: "af7e551e646c5430438b2a7f979d02484a537b2a1c30fd2fa9065cd6d07ba9b3",
 			exe:    "pkg-to-anyps5-v0.2.5-windows-x86_64/pkg-to-anyps5.exe",
 		},
-		{
-			ID: "ps4", Nom: "ShadPS4Plus PKG Extractor", Role: "Extrait les pkg PS4",
-			Version: "1.1", Source: "https://github.com/AzaharPlus/shadPS4Plus/releases/tag/PKG_EXTRACTOR_1_1",
-			url:    "https://github.com/AzaharPlus/shadPS4Plus/releases/download/PKG_EXTRACTOR_1_1/ShadPs4Plus-PkgExtractor-1.1-windows.zip",
-			sha256: "a6a6dee84c1283949245c868e580ff8d0049d0e73df9de3096460ee26c6f04d7",
-			exe:    "ShadPs4Plus-PkgExtractor-1.1-windows/pkg_extractor.exe",
-		},
 	}
 	muOutils sync.Mutex
 )

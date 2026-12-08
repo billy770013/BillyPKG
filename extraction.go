@@ -20,28 +20,29 @@ import (
 )
 
 type Travail struct {
-	ID         string  `json:"id"`
-	Type       string  `json:"type"`
-	Titre      string  `json:"titre"`
-	TitleID    string  `json:"titleId"`
-	Source     string  `json:"source"`
-	Sortie     string  `json:"sortie"`
-	Rapide     bool    `json:"rapide"`
-	Etat       string  `json:"etat"` // en_cours, fini, erreur, annule
-	Phase      string  `json:"phase"`
-	Pct        float64 `json:"pct"`  // 0..100, toute l'extraction
-	Fait       int64   `json:"fait"` // octets écrits (estimation)
-	Total      int64   `json:"total"`
-	Vitesse    float64 `json:"vitesse"` // octets/s
-	Reste      int     `json:"reste"`   // secondes, -1 inconnu
-	Fichiers   string  `json:"fichiers"`
-	Message    string  `json:"message"`
-	Detail     string  `json:"detail"`
-	DossierJeu string  `json:"dossierJeu"`
-	Emulateur  string  `json:"emulateur"`
-	Debut      int64   `json:"debut"`
-	Fin        int64   `json:"fin"`
-	CreeParMoi bool    `json:"creeParMoi"`
+	stop       chan struct{} // 1.6 : arret de l'extraction native PS4
+	ID         string        `json:"id"`
+	Type       string        `json:"type"`
+	Titre      string        `json:"titre"`
+	TitleID    string        `json:"titleId"`
+	Source     string        `json:"source"`
+	Sortie     string        `json:"sortie"`
+	Rapide     bool          `json:"rapide"`
+	Etat       string        `json:"etat"` // en_cours, fini, erreur, annule
+	Phase      string        `json:"phase"`
+	Pct        float64       `json:"pct"`  // 0..100, toute l'extraction
+	Fait       int64         `json:"fait"` // octets écrits (estimation)
+	Total      int64         `json:"total"`
+	Vitesse    float64       `json:"vitesse"` // octets/s
+	Reste      int           `json:"reste"`   // secondes, -1 inconnu
+	Fichiers   string        `json:"fichiers"`
+	Message    string        `json:"message"`
+	Detail     string        `json:"detail"`
+	DossierJeu string        `json:"dossierJeu"`
+	Emulateur  string        `json:"emulateur"`
+	Debut      int64         `json:"debut"`
+	Fin        int64         `json:"fin"`
+	CreeParMoi bool          `json:"creeParMoi"`
 
 	cmd        *exec.Cmd
 	journal    bytes.Buffer
@@ -137,18 +138,19 @@ func demarrerExtraction(info *Info, sortie string, rapide bool) error {
 		return fmt.Errorf("pas assez de place : il faut environ %s, il reste %s sur ce disque. Libère de la place ou choisis un autre disque",
 			tailleLisible(besoin), tailleLisible(libre))
 	}
-	var outilID string
-	switch info.Type {
-	case TypePS5:
-		outilID = "ps5"
-	case TypePS4:
-		outilID = "ps4"
-	default:
-		return fmt.Errorf("type de paquet inconnu")
-	}
-	exe, err := outilPret(outilID)
-	if err != nil {
-		return err
+	// 1.6 : les paquets PS4 sont extraits par notre propre code (pfs.go), qui sait
+	// dechiffrer l'image. L'ancien outil externe s'arretait aux metadonnees.
+	natif := info.Type == TypePS4
+	var exe string
+	if !natif {
+		if info.Type != TypePS5 {
+			return fmt.Errorf("type de paquet inconnu")
+		}
+		var err error
+		exe, err = outilPret("ps5")
+		if err != nil {
+			return err
+		}
 	}
 	cree := !existe(sortie)
 	if err := os.MkdirAll(sortie, 0o755); err != nil {
@@ -177,26 +179,36 @@ func demarrerExtraction(info *Info, sortie string, rapide bool) error {
 		t.phases = 1
 		cmd = cache(exec.Command(exe, info.Chemin, sortie))
 	}
-	cmd.Dir = filepath.Dir(exe)
-	cmd.Env = append(os.Environ(), "NO_COLOR=1")
 	pr, pw := io.Pipe()
-	cmd.Stdout, cmd.Stderr = pw, pw
-	if err := cmd.Start(); err != nil {
-		if cree {
-			os.Remove(sortie)
+	if !natif {
+		cmd.Dir = filepath.Dir(exe)
+		cmd.Env = append(os.Environ(), "NO_COLOR=1")
+		cmd.Stdout, cmd.Stderr = pw, pw
+		if err := cmd.Start(); err != nil {
+			if cree {
+				os.Remove(sortie)
+			}
+			return fmt.Errorf("l'outil n'a pas démarré : %v", err)
 		}
-		return fmt.Errorf("l'outil n'a pas démarré : %v", err)
+		t.cmd = cmd
+	} else {
+		t.stop = make(chan struct{})
 	}
-	t.cmd = cmd
 	muTravail.Lock()
 	travail = t
 	muTravail.Unlock()
-	logf("extraction %s → %s (%s)", info.Chemin, sortie, info.Type)
+	logf("extraction %s → %s (%s%s)", info.Chemin, sortie, info.Type,
+		map[bool]string{true: ", native", false: ""}[natif])
 
 	go lireSortie(t, pr)
 	go mesurer(t)
 	go func() {
-		err := cmd.Wait()
+		var err error
+		if natif {
+			err = extrairePS4Natif(info.Chemin, sortie, pw, t.stop)
+		} else {
+			err = cmd.Wait()
+		}
 		pw.Close()
 		time.Sleep(300 * time.Millisecond) // laisse lireSortie finir
 		terminer(t, err)
@@ -569,10 +581,21 @@ func terminer(t *Travail, errProc error) {
 func annulerExtraction() error {
 	muTravail.Lock()
 	defer muTravail.Unlock()
-	if travail == nil || travail.Etat != "en_cours" || travail.cmd == nil || travail.cmd.Process == nil {
+	if travail == nil || travail.Etat != "en_cours" {
 		return fmt.Errorf("aucune extraction en cours")
 	}
 	travail.annule = true
+	if travail.stop != nil { // extraction native
+		select {
+		case <-travail.stop:
+		default:
+			close(travail.stop)
+		}
+		return nil
+	}
+	if travail.cmd == nil || travail.cmd.Process == nil {
+		return fmt.Errorf("aucune extraction en cours")
+	}
 	return tuerArbre(travail.cmd.Process.Pid)
 }
 
